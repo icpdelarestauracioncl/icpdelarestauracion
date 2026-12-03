@@ -145,23 +145,44 @@ En el repositorio: **Settings → Pages → Build and deployment**
 
 ### 4.3 Conectar el dominio de NIC.cl
 
+**Importante:** NIC Chile **no guarda registros A ni CNAME**. En la ficha
+del dominio, la sección *4. Configuración Técnica* solo permite declarar
+los **servidores de nombre** donde vive la zona (o un redireccionamiento
+web, que para GitHub Pages no sirve: queda en bucle). Por eso la zona DNS
+está hospedada en **Cloudflare**, que es gratis.
+
+Esto ya está hecho. Queda documentado por si hay que rehacerlo:
+
 1. En el archivo `CNAME` de esta carpeta debe estar el dominio exacto,
-   sin `https://` y sin barra final. Por ejemplo:
-   `icpdelarestauracion.cl`
-2. En **nic.cl**, entra a tu dominio → **Cambiar DNS / Registros** y crea:
+   sin `https://` y sin barra final: `icpdelarestauracion.cl`
+2. En **Cloudflare** (cuenta `icpdelarestauracion.cl@gmail.com`), dominio
+   `icpdelarestauracion.cl` → **DNS → Records**:
 
-   | Tipo  | Nombre | Valor |
-   |-------|--------|-------|
-   | A     | @      | `185.199.108.153` |
-   | A     | @      | `185.199.109.153` |
-   | A     | @      | `185.199.110.153` |
-   | A     | @      | `185.199.111.153` |
-   | CNAME | www    | `USUARIO.github.io.` |
+   | Tipo  | Nombre | Valor | Proxy |
+   |-------|--------|-------|-------|
+   | A     | @      | `185.199.108.153` | DNS only |
+   | A     | @      | `185.199.109.153` | DNS only |
+   | A     | @      | `185.199.110.153` | DNS only |
+   | A     | @      | `185.199.111.153` | DNS only |
+   | CNAME | www    | `icpdelarestauracioncl.github.io.` | DNS only |
 
-3. En GitHub: **Settings → Pages → Custom domain**, escribe el dominio y
+   Los cinco van en **DNS only** (nube gris), no proxied. Así GitHub emite
+   su propio certificado HTTPS sin conflictos.
+
+3. En **nic.cl** → dominio → *4. Configuración Técnica* → tipo de servicio
+   **Servidores DNS**, y los dos de Cloudflare:
+
+   - `aiden.ns.cloudflare.com`
+   - `blair.ns.cloudflare.com`
+
+   Sin punto final, y sin marcar "Configurar a NIC Chile como servidor
+   secundario". Luego **Actualizar datos de dominio**.
+
+4. En GitHub: **Settings → Pages → Custom domain**, escribe el dominio y
    guarda. Cuando aparezca el visto bueno, marca **Enforce HTTPS**.
 
-Los cambios de DNS pueden demorar entre 15 minutos y algunas horas.
+NIC Chile republica la zona `.cl` cada cierto rato, así que la delegación
+puede tardar desde unos minutos hasta algunas horas en verse desde fuera.
 
 ---
 
