@@ -1,0 +1,103 @@
+/* ===========================================================
+   CONFIGURACIÓN DEL SITIO
+   Este es el ÚNICO archivo que necesitas editar para cambiar
+   datos de la iglesia, versículos, redes o conectar Supabase.
+   =========================================================== */
+
+window.CONFIG = {
+
+  /* --- Identidad --------------------------------------- */
+  iglesia: {
+    nombre: 'Iglesia Cristiana Pentecostal de la Restauración',
+    nombreCorto: 'Restauración',
+    lema: 'Una casa abierta para todos',
+    direccion: '',              // ej: 'Av. Siempre Viva 123, San Ramón'
+    telefono: '',               // ej: '+56 9 1234 5678'
+    email: 'Icpdelarestauracion@gmail.com'
+  },
+
+  /* --- Salmos y versículos de la portada --------------- */
+  /* Se van mostrando uno a uno, con una transición suave. */
+  /* Agrega o quita los que quieras; el orden es el que    */
+  /* escribas aquí.                                        */
+  versiculos: [
+    { texto: 'Yo restauraré tu salud, y sanaré tus heridas, dice el Señor.', ref: 'Jeremías 30:17' },
+    { texto: 'El Señor es mi pastor; nada me faltará.', ref: 'Salmo 23:1' },
+    { texto: 'Cercano está el Señor a los quebrantados de corazón.', ref: 'Salmo 34:18' },
+    { texto: 'Dios es nuestro amparo y fortaleza, nuestro pronto auxilio en las tribulaciones.', ref: 'Salmo 46:1' },
+    { texto: 'Crea en mí, oh Dios, un corazón limpio, y renueva un espíritu recto dentro de mí.', ref: 'Salmo 51:10' },
+    { texto: 'Lámpara es a mis pies tu palabra, y lumbrera a mi camino.', ref: 'Salmo 119:105' },
+    { texto: 'Alzaré mis ojos a los montes; ¿de dónde vendrá mi socorro?', ref: 'Salmo 121:1' },
+    { texto: 'Esta es la casa del Señor: entrad por sus puertas con acción de gracias.', ref: 'Salmo 100:4' }
+  ],
+
+  /* Segundos que se muestra cada versículo antes de cambiar */
+  versiculosIntervalo: 9,
+
+  /* --- Datos para transferencia ------------------------ */
+  transferencia: {
+    titular: 'Iglesia Cristiana Pentecostal de la Restauración',
+    rut: '65.231.076-1',
+    banco: 'Banco Estado',
+    tipoCuenta: 'Cuenta Vista',
+    numeroCuenta: '39170723183',
+    email: 'Icpdelarestauracion@gmail.com'
+  },
+
+  /* --- Contador de personas ---------------------------- */
+  /* En la portada se muestra CUÁNTAS PERSONAS han donado, */
+  /* nunca el monto en dinero. El monto queda solo en el   */
+  /* panel de administración, para el control interno.     */
+  campania: {
+    titulo: 'Personas que ya han aportado',
+    descripcion: 'Cada hermano y cada hermana que ha dado su ofrenda suma aquí. Gracias por sostener esta obra.',
+    palabraSingular: 'persona',
+    palabraPlural: 'personas',
+    meta: 0,                    // 0 = sin meta. Si pones un número, se muestra
+    mostrarMeta: false          // la barra de avance (en personas, no en pesos)
+  },
+
+  /* --- Muro de publicaciones (estilo Instagram) -------- */
+  /* Las tarjetas se desplazan solas de izquierda a        */
+  /* derecha. Acepta fotos (.jpg/.png) y videos (.mp4).    */
+  /*                                                       */
+  /* Para poner publicaciones reales de Instagram:         */
+  /*   1. Guarda la foto o el video en assets/img/galeria/ */
+  /*   2. Copia el enlace del post en "enlace"             */
+  muro: {
+    titulo: 'Lo último de nuestra comunidad',
+    bajada: 'Momentos de los cultos, bautismos y actividades del barrio.',
+    enlaceRed: 'https://www.instagram.com/jovenes_restauracion_',
+    etiquetaRed: 'Síguenos en Instagram',
+    publicaciones: [
+      { medio: 'assets/img/galeria/1.jpg', texto: 'Bautismos al aire libre', fecha: 'Nuestra comunidad', enlace: '' },
+      { medio: 'assets/img/galeria/2.jpg', texto: 'Celebrando juntos en el templo', fecha: 'Nuestra comunidad', enlace: '' },
+      { medio: 'assets/img/galeria/3.jpg', texto: 'Los jóvenes de la congregación', fecha: 'Nuestra comunidad', enlace: '' },
+      { medio: 'assets/img/galeria/4.jpg', texto: 'Actos y desfiles del barrio', fecha: 'Nuestra comunidad', enlace: '' },
+      { medio: 'assets/img/galeria/5.jpg', texto: 'Sirviendo en la cocina', fecha: 'Nuestra comunidad', enlace: '' },
+      { medio: 'assets/img/galeria/6.jpg', texto: 'Toda la congregación reunida', fecha: 'Nuestra comunidad', enlace: '' },
+      { medio: 'assets/img/galeria/7.jpg', texto: 'El coro cantando en la calle', fecha: 'Nuestra comunidad', enlace: '' },
+      { medio: 'assets/img/galeria/8.jpg', texto: 'Culto de la semana', fecha: 'Nuestra comunidad', enlace: '' }
+    ]
+  },
+
+  /* --- Redes sociales ----------------------------------- */
+  /* Deja la url vacía ('') para ocultar esa red.          */
+  redes: [
+    { nombre: 'Facebook',  url: 'https://www.facebook.com/share/1JAjVRrTe7/',      icono: 'facebook'  },
+    { nombre: 'Instagram', url: 'https://www.instagram.com/jovenes_restauracion_', icono: 'instagram' },
+    { nombre: 'YouTube',   url: 'https://youtube.com/@icpdelarestauracion',        icono: 'youtube'   },
+    { nombre: 'TikTok',    url: 'https://www.tiktok.com/@jvenes.icp.de.la',        icono: 'tiktok'    },
+    { nombre: 'WhatsApp',  url: '',                                                icono: 'whatsapp'  }
+  ],
+
+  /* --- Supabase ----------------------------------------- */
+  /* Pega aquí los datos de tu proyecto (Settings > API).  */
+  /* La "anon key" es pública: es seguro dejarla acá.      */
+  /* Mientras estén vacíos, el sitio funciona en modo      */
+  /* local (los datos se guardan solo en este navegador).  */
+  supabase: {
+    url: '',
+    anonKey: ''
+  }
+};

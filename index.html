@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iglesia Cristiana Pentecostal de la Restauración</title>
+<meta name="description" content="Iglesia Cristiana Pentecostal de la Restauración. Conoce lo recaudado por la comunidad y los datos para aportar por transferencia.">
+<meta name="theme-color" content="#1a1d3d">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="Iglesia Cristiana Pentecostal de la Restauración">
+<meta property="og:description" content="Una casa abierta para todos. Aporta a la obra por transferencia.">
+<meta property="og:image" content="assets/img/comunidad.jpg">
+<meta property="og:locale" content="es_CL">
+
+<link rel="icon" href="assets/img/logo.png">
+<link rel="apple-touch-icon" href="assets/img/logo.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Petrona:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+
+<a class="visualmente-oculto" href="#contenido">Saltar al contenido</a>
+
+<!-- ============ Cabecera ============ -->
+<header class="cabecera" id="cabecera">
+  <div class="cabecera__fila">
+    <a class="marca" href="#inicio">
+      <img class="marca__logo" src="assets/img/logo.png" alt="Emblema de la Iglesia de la Restauración" width="46" height="46">
+      <span class="marca__texto">
+        <span class="marca__nombre" data-campo="nombreCorto">Restauración</span>
+        <span class="marca__sub">Iglesia Pentecostal</span>
+      </span>
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <a class="nav__enlace" href="#recaudado">Lo recaudado</a>
+      <a class="nav__enlace" href="#aportar">Cómo aportar</a>
+      <a class="nav__enlace" href="#muro">Comunidad</a>
+      <a class="nav__enlace nav__enlace--cta boton boton--oro" href="#aportar">Quiero aportar</a>
+    </nav>
+  </div>
+</header>
+
+<main id="contenido">
+
+  <!-- ============ Portada ============ -->
+  <section class="portada" id="inicio">
+    <div class="portada__medio">
+      <img src="assets/img/comunidad.jpg" alt="Momentos de la congregación: bautismos, cultos, el coro y las actividades del barrio" fetchpriority="high">
+    </div>
+    <div class="portada__velo" aria-hidden="true"></div>
+
+    <div class="portada__cuerpo">
+      <p class="portada__kicker">Comunidad viva</p>
+      <h1 class="portada__titulo">Iglesia Cristiana Pentecostal de la <em>Restauración</em></h1>
+
+      <div class="salmos" id="salmos" aria-live="polite" aria-atomic="true">
+        <!-- Los versículos los escribe assets/js/app.js desde config.js -->
+      </div>
+      <ul class="salmos__pasos" id="salmosPasos" aria-label="Elegir versículo"></ul>
+
+      <div class="portada__acciones">
+        <a class="boton boton--oro" href="#aportar">Aportar por transferencia</a>
+        <a class="boton boton--fantasma" href="#recaudado">Ver lo recaudado</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Olas ============ -->
+  <div class="olas" aria-hidden="true">
+    <svg viewBox="0 24 150 28" preserveAspectRatio="none" style="color: var(--azul-noche)">
+      <defs><path id="ola" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z"></path></defs>
+      <g class="olas__capa olas__capa--1"><use href="#ola" x="50" y="3" fill="currentColor"></use></g>
+      <g class="olas__capa olas__capa--2"><use href="#ola" x="50" y="0" fill="currentColor"></use></g>
+      <g class="olas__capa olas__capa--3"><use href="#ola" x="50" y="9" fill="currentColor"></use></g>
+      <g class="olas__capa olas__capa--4"><use href="#ola" x="50" y="6" fill="currentColor"></use></g>
+    </svg>
+  </div>
+
+  <!-- ============ Contador ============ -->
+  <section class="contador" id="recaudado">
+    <div class="contenedor contador__interior">
+      <p class="seccion__kicker">Transparencia</p>
+      <h2 class="contador__titulo" data-campo="campaniaTitulo">Lo recaudado hasta hoy</h2>
+      <p class="contador__bajada" data-campo="campaniaDescripcion">Cada aporte queda registrado aquí. Gracias por sostener esta obra.</p>
+
+      <p class="contador__cifra" id="cifra" data-cargando="true" aria-live="polite" aria-atomic="true">0</p>
+      <span class="contador__unidad" id="cifraUnidad">personas</span>
+
+      <ul class="retratos" id="retratos" aria-hidden="true"></ul>
+
+      <div class="progreso" id="bloqueProgreso" hidden>
+        <div class="progreso__pista" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Avance de la meta">
+          <div class="progreso__barra" id="barraProgreso"></div>
+        </div>
+        <div class="progreso__datos">
+          <span id="progresoPct">0%</span>
+          <span>Meta: <strong id="progresoMeta">0</strong></span>
+        </div>
+      </div>
+
+      <div class="contador__pie">
+        <span class="punto-vivo" id="estadoVivo">Se actualiza solo</span>
+        <span id="ultimaActualizacion"></span>
+        <span id="totalAportes"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Olas ============ -->
+  <div class="olas olas--invertida" aria-hidden="true">
+    <svg viewBox="0 24 150 28" preserveAspectRatio="none" style="color: var(--crema)">
+      <defs><path id="ola2" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z"></path></defs>
+      <g class="olas__capa olas__capa--1"><use href="#ola2" x="50" y="3" fill="currentColor"></use></g>
+      <g class="olas__capa olas__capa--2"><use href="#ola2" x="50" y="0" fill="currentColor"></use></g>
+      <g class="olas__capa olas__capa--3"><use href="#ola2" x="50" y="9" fill="currentColor"></use></g>
+      <g class="olas__capa olas__capa--4"><use href="#ola2" x="50" y="6" fill="currentColor"></use></g>
+    </svg>
+  </div>
+
+  <!-- ============ Datos de transferencia ============ -->
+  <section class="aportar" id="aportar">
+    <div class="contenedor">
+      <div class="aportar__encabezado revelar">
+        <p class="seccion__kicker">Cómo aportar</p>
+        <h2 class="aportar__titulo">Datos para transferencia</h2>
+        <p class="aportar__bajada">Toca el botón de cada dato para copiarlo y pégalo directamente en tu banco. No necesitas escribir nada a mano.</p>
+      </div>
+
+      <div class="tarjeta-datos revelar">
+        <div class="tarjeta-datos__cinta">
+          <img src="assets/img/logo.png" alt="" width="34" height="34">
+          <div>
+            <strong data-campo="titular">Iglesia Cristiana Pentecostal de la Restauración</strong>
+            <span>Destinatario</span>
+          </div>
+        </div>
+
+        <div class="dato">
+          <div>
+            <p class="dato__etiqueta">Nombre / Titular</p>
+            <p class="dato__valor dato__valor--chico" id="valTitular">Iglesia Cristiana Pentecostal de la Restauración</p>
+          </div>
+          <button class="copiar" type="button" data-copiar="titular" aria-label="Copiar nombre del titular">Copiar</button>
+        </div>
+
+        <div class="dato">
+          <div>
+            <p class="dato__etiqueta">RUT</p>
+            <p class="dato__valor" id="valRut">65.231.076-1</p>
+          </div>
+          <button class="copiar" type="button" data-copiar="rut" aria-label="Copiar RUT">Copiar</button>
+        </div>
+
+        <div class="dato">
+          <div>
+            <p class="dato__etiqueta">Banco</p>
+            <p class="dato__valor dato__valor--chico" id="valBanco">Banco Estado</p>
+          </div>
+          <button class="copiar" type="button" data-copiar="banco" aria-label="Copiar banco">Copiar</button>
+        </div>
+
+        <div class="dato">
+          <div>
+            <p class="dato__etiqueta">Tipo de cuenta</p>
+            <p class="dato__valor dato__valor--chico" id="valTipoCuenta">Cuenta Vista</p>
+          </div>
+          <button class="copiar" type="button" data-copiar="tipoCuenta" aria-label="Copiar tipo de cuenta">Copiar</button>
+        </div>
+
+        <div class="dato">
+          <div>
+            <p class="dato__etiqueta">N.º de cuenta</p>
+            <p class="dato__valor" id="valNumeroCuenta">39170723183</p>
+          </div>
+          <button class="copiar" type="button" data-copiar="numeroCuenta" aria-label="Copiar número de cuenta">Copiar</button>
+        </div>
+
+        <div class="dato">
+          <div>
+            <p class="dato__etiqueta">Correo</p>
+            <p class="dato__valor dato__valor--chico" id="valEmail">Icpdelarestauracion@gmail.com</p>
+          </div>
+          <button class="copiar" type="button" data-copiar="email" aria-label="Copiar correo">Copiar</button>
+        </div>
+
+        <div class="tarjeta-datos__pie">
+          <button class="boton boton--solido boton--bloque" type="button" id="copiarTodo">Copiar todos los datos</button>
+          <p class="tarjeta-datos__nota">Al transferir, envía el comprobante al correo de la iglesia para registrar tu aporte en el contador.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Muro de publicaciones ============ -->
+  <section class="muro" id="muro">
+    <div class="muro__encabezado revelar">
+      <div>
+        <p class="seccion__kicker">Nuestra comunidad</p>
+        <h2 class="muro__titulo" id="muroTitulo">Lo último de nuestra comunidad</h2>
+        <p class="muro__bajada" id="muroBajada">Momentos de los cultos, bautismos y actividades del barrio.</p>
+      </div>
+      <a class="muro__enlace" id="muroEnlace" href="#" target="_blank" rel="noopener noreferrer">
+        <span>Síguenos</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+    <div class="muro__pista">
+      <div class="marquesina" id="marquesina"></div>
+    </div>
+  </section>
+
+  <!-- ============ Redes ============ -->
+  <section class="redes" id="redes">
+    <div class="contenedor redes__interior revelar">
+      <p class="seccion__kicker">Síguenos</p>
+      <h2 class="redes__titulo">Caminemos juntos durante la semana</h2>
+      <p class="redes__bajada">Prédicas, avisos y la vida de la congregación, también en nuestras redes.</p>
+      <ul class="redes__lista" id="listaRedes"></ul>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ Pie ============ -->
+<footer class="pie">
+  <div class="contenedor pie__interior">
+    <div class="pie__marca">
+      <img src="assets/img/logo.png" alt="" width="40" height="40">
+      <div>
+        <strong data-campo="nombre">Iglesia Cristiana Pentecostal de la Restauración</strong>
+        <span data-campo="lema">Una casa abierta para todos</span>
+      </div>
+    </div>
+    <nav class="pie__enlaces" aria-label="Pie de página">
+      <a href="#recaudado">Lo recaudado</a>
+      <a href="#aportar">Cómo aportar</a>
+      <a href="admin.html">Administración</a>
+    </nav>
+  </div>
+</footer>
+
+<div class="aviso" id="aviso" role="status" aria-live="polite">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+  <span id="avisoTexto">Copiado</span>
+</div>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/datos.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

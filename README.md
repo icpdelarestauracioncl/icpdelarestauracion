@@ -1,0 +1,259 @@
+# Sitio web — Iglesia Cristiana Pentecostal de la Restauración
+
+Sitio estático (HTML, CSS y JavaScript, sin compilación) con:
+
+- **Portada** con el emblema, la foto de la comunidad y un **rotador de salmos** que va cambiando solo.
+- **Contador público de PERSONAS que han aportado** (nunca el monto en dinero), con olas animadas y barra de meta opcional.
+- **Muro de la comunidad**: tarjetas con fotos o videos que se desplazan solas, estilo Instagram.
+- **Datos de transferencia** con botón de copiar en cada campo y un "Copiar todos los datos".
+- **Panel de administración** (`admin.html`) para registrar aportes, corregir montos y fijar la meta.
+- **Redes sociales** de la iglesia.
+
+---
+
+## 1. Estructura
+
+```
+index.html                  Portada pública
+admin.html                  Panel de administración
+assets/css/styles.css       Estilos del sitio
+assets/css/admin.css        Estilos del panel
+assets/js/config.js         ← EL ÚNICO ARCHIVO QUE SE EDITA A MANO
+assets/js/datos.js          Conexión con Supabase (o modo local)
+assets/js/app.js            Lógica de la portada
+assets/js/admin.js          Lógica del panel
+assets/img/logo.png         Emblema de la iglesia (PNG transparente)
+assets/img/comunidad.jpg    Foto de portada
+assets/img/galeria/         Fotos y videos del muro de la comunidad
+supabase/schema.sql         Script para crear la base de datos
+.github/workflows/          Acción que mantiene Supabase despierto
+CNAME                       Dominio propio
+```
+
+### El logo
+
+`assets/img/logo.png` ya es el emblema oficial, convertido a PNG real
+con fondo transparente (el original queda guardado en
+`assets/img/originales/`). Si alguna vez hay que cambiarlo, basta con
+reemplazar ese archivo: el sitio lo toma en la cabecera, la tarjeta de
+datos, el pie, el panel y el ícono de la pestaña.
+
+> Ojo: cambiarle la extensión a un archivo **no** cambia su formato.
+> Un `.jpeg` renombrado a `.png` sigue siendo JPEG y no tiene fondo
+> transparente. Si necesitas convertir uno, pídemelo.
+
+---
+
+## 1-bis. Qué se muestra y qué no
+
+| Dato | ¿Se ve en la portada? |
+|------|----------------------|
+| Personas que han aportado | **Sí**, es el número grande |
+| Monto en pesos recaudado | **No**, solo en el panel de administración |
+| Detalle de cada aporte | **No**, solo en el panel |
+
+El panel registra las dos cosas, pero el sitio público únicamente
+publica cuántas personas han dado su ofrenda.
+
+---
+
+## 2. Probar en el computador
+
+No necesita instalar nada: basta con abrir `index.html` con doble clic.
+Para que funcione igual que en internet (y que el botón de copiar
+funcione siempre), conviene levantar un servidor local:
+
+```powershell
+npx -y serve -l 4173 .
+```
+
+Luego abre `http://localhost:4173`.
+
+**Modo local:** mientras Supabase no esté configurado, el contador guarda
+los datos únicamente en el navegador que se está usando. Sirve para
+probar, pero nadie más ve esos montos. El panel avisa de esto en pantalla.
+
+---
+
+## 3. Configurar Supabase (modo compartido)
+
+### 3.1 Crear el proyecto
+
+1. Entra a [supabase.com](https://supabase.com) y crea una cuenta gratuita.
+2. **New project**. Elige la región más cercana (South America (São Paulo)).
+3. Guarda bien la contraseña de la base de datos que te pide.
+
+### 3.2 Crear las tablas
+
+1. En el proyecto, ve a **SQL Editor → New query**.
+2. Abre el archivo `supabase/schema.sql` de esta carpeta, copia **todo**
+   su contenido, pégalo y presiona **Run**.
+
+Esto crea las tablas, deja la lectura pública (cualquiera ve el contador)
+y restringe la escritura solo a quien inicie sesión.
+
+### 3.3 Crear el usuario administrador
+
+1. **Authentication → Users → Add user → Create new user**.
+2. Escribe el correo y la contraseña que usará la iglesia.
+3. Marca **Auto Confirm User** y crea.
+4. Ve a **Authentication → Sign In / Providers** y **desactiva**
+   "Allow new users to sign up", para que nadie más pueda registrarse.
+
+### 3.4 Conectar el sitio
+
+1. Ve a **Settings → API**.
+2. Copia **Project URL** y **anon public key**.
+3. Pégalos en `assets/js/config.js`:
+
+```js
+supabase: {
+  url: 'https://xxxxxxxxxxxx.supabase.co',
+  anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...'
+}
+```
+
+> La `anon key` es pública por diseño: es segura de publicar.
+> La que **nunca** se publica es la `service_role key`.
+
+Listo. Desde ahora el contador es compartido y se actualiza en vivo
+en todos los dispositivos apenas se registra un aporte.
+
+---
+
+## 4. Publicar en GitHub Pages
+
+### 4.1 Subir el sitio
+
+```powershell
+git init
+git add .
+git commit -m "Sitio de la Iglesia de la Restauración"
+git branch -M main
+git remote add origin https://github.com/USUARIO/REPOSITORIO.git
+git push -u origin main
+```
+
+### 4.2 Activar Pages
+
+En el repositorio: **Settings → Pages → Build and deployment**
+→ Source: **Deploy from a branch** → Branch: `main` / carpeta `/ (root)` → Save.
+
+### 4.3 Conectar el dominio de NIC.cl
+
+1. En el archivo `CNAME` de esta carpeta debe estar el dominio exacto,
+   sin `https://` y sin barra final. Por ejemplo:
+   `icpdelarestauracion.cl`
+2. En **nic.cl**, entra a tu dominio → **Cambiar DNS / Registros** y crea:
+
+   | Tipo  | Nombre | Valor |
+   |-------|--------|-------|
+   | A     | @      | `185.199.108.153` |
+   | A     | @      | `185.199.109.153` |
+   | A     | @      | `185.199.110.153` |
+   | A     | @      | `185.199.111.153` |
+   | CNAME | www    | `USUARIO.github.io.` |
+
+3. En GitHub: **Settings → Pages → Custom domain**, escribe el dominio y
+   guarda. Cuando aparezca el visto bueno, marca **Enforce HTTPS**.
+
+Los cambios de DNS pueden demorar entre 15 minutos y algunas horas.
+
+---
+
+## 5. Que Supabase no se duerma
+
+En el plan gratuito, Supabase **pausa el proyecto si pasa ~7 días sin
+actividad**. El archivo `.github/workflows/mantener-activo.yml` lo evita:
+hace una consulta corta cada 2 días desde GitHub Actions, gratis.
+
+Para activarlo, en el repositorio ve a
+**Settings → Secrets and variables → Actions → New repository secret**
+y crea estos dos:
+
+| Nombre | Valor |
+|--------|-------|
+| `SUPABASE_URL` | `https://xxxxxxxxxxxx.supabase.co` |
+| `SUPABASE_ANON_KEY` | la anon public key |
+
+Puedes comprobar que funciona en la pestaña **Actions → Mantener Supabase
+activo → Run workflow**.
+
+---
+
+## 6. Uso diario del panel
+
+Entra a `https://tu-dominio.cl/admin.html` con el correo y la contraseña
+del administrador.
+
+- **Registrar movimiento:** indica cuántas **personas** aportaron (con los
+  botones `−` y `+`, o escribiendo el número). El **monto es opcional** y
+  solo sirve para el control interno. Agrega un detalle y la fecha.
+- **Corregir un error:** registra un número **negativo** de personas (por
+  ejemplo `-2`), o elimina el movimiento desde el historial.
+- **Meta de la campaña:** si pones un número mayor a 0, la portada muestra
+  la barra de avance **en personas**. Con 0, solo se ve el total.
+
+El número de la portada es siempre la suma de la columna "Personas" del
+historial, así que siempre cuadra.
+
+---
+
+## 6-bis. Cambiar los salmos y el muro de la comunidad
+
+### Salmos de la portada
+
+En `assets/js/config.js`, la lista `versiculos`. Agrega, quita o reordena:
+
+```js
+versiculos: [
+  { texto: 'El Señor es mi pastor; nada me faltará.', ref: 'Salmo 23:1' },
+  // ...
+],
+versiculosIntervalo: 9,   // segundos que dura cada uno
+```
+
+### Muro de la comunidad (estilo Instagram)
+
+Las tarjetas se desplazan solas y **aceptan fotos y videos**. Para poner
+publicaciones reales:
+
+1. Descarga la foto o el video del post y guárdalo en
+   `assets/img/galeria/` (por ejemplo `culto-domingo.mp4`).
+2. Agrégalo a `muro.publicaciones` en `config.js`:
+
+```js
+{
+  medio:  'assets/img/galeria/culto-domingo.mp4',
+  texto:  'Culto de alabanza del domingo',
+  fecha:  '30 nov',
+  enlace: 'https://www.instagram.com/p/XXXXXXXXX/'
+}
+```
+
+Los `.mp4`, `.webm` y `.mov` se reproducen solos, en silencio y en bucle;
+todo lo demás se trata como foto. El carrusel se detiene cuando pasas el
+mouse por encima y respeta "reducir movimiento" del sistema.
+
+> Las fotos que están ahora salieron de la foto de portada, para que se
+> vea cómo queda. Reemplázalas cuando tengas el material real.
+
+---
+
+## 7. Cambios frecuentes
+
+Todo lo editable está en `assets/js/config.js`:
+
+| Qué cambiar | Dónde |
+|-------------|-------|
+| Nombre, lema, versículo | `iglesia` |
+| RUT, banco, cuenta, correo | `transferencia` |
+| Título y texto del contador | `campania` |
+| Redes sociales (deja `url: ''` para ocultar una) | `redes` |
+| Conexión a Supabase | `supabase` |
+
+Después de editar, sube el cambio:
+
+```powershell
+git add . ; git commit -m "Actualiza datos" ; git push
+```
