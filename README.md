@@ -102,19 +102,23 @@ y restringe la escritura solo a quien inicie sesión.
 
 ### 3.4 Conectar el sitio
 
-1. Ve a **Settings → API**.
-2. Copia **Project URL** y **anon public key**.
+Esto **ya está hecho** en este repositorio. Queda documentado por si
+alguna vez hay que rehacerlo o cambiar de proyecto:
+
+1. Ve a **Settings → API Keys**.
+2. Copia **Project URL** y la **Publishable key** (`sb_publishable_...`).
 3. Pégalos en `assets/js/config.js`:
 
 ```js
 supabase: {
-  url: 'https://xxxxxxxxxxxx.supabase.co',
-  anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...'
+  url: 'https://fdnkbruloixszfblhpmm.supabase.co',
+  anonKey: 'sb_publishable_...'
 }
 ```
 
-> La `anon key` es pública por diseño: es segura de publicar.
-> La que **nunca** se publica es la `service_role key`.
+> La *publishable key* es pública por diseño: es segura de publicar, y lo
+> que protege los datos son las políticas RLS del esquema.
+> La que **nunca** se publica es la **secret key** (`sb_secret_...`).
 
 Listo. Desde ahora el contador es compartido y se actualiza en vivo
 en todos los dispositivos apenas se registra un aporte.
@@ -173,8 +177,8 @@ y crea estos dos:
 
 | Nombre | Valor |
 |--------|-------|
-| `SUPABASE_URL` | `https://xxxxxxxxxxxx.supabase.co` |
-| `SUPABASE_ANON_KEY` | la anon public key |
+| `SUPABASE_URL` | `https://fdnkbruloixszfblhpmm.supabase.co` |
+| `SUPABASE_ANON_KEY` | la *publishable key* (`sb_publishable_...`) |
 
 Puedes comprobar que funciona en la pestaña **Actions → Mantener Supabase
 activo → Run workflow**.

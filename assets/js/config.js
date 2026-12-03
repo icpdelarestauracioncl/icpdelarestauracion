@@ -92,12 +92,14 @@ window.CONFIG = {
   ],
 
   /* --- Supabase ----------------------------------------- */
-  /* Pega aquí los datos de tu proyecto (Settings > API).  */
-  /* La "anon key" es pública: es seguro dejarla acá.      */
-  /* Mientras estén vacíos, el sitio funciona en modo      */
-  /* local (los datos se guardan solo en este navegador).  */
+  /* Proyecto: restauracion (organización Iglesia de la    */
+  /* Restauracion). Settings > API Keys.                   */
+  /* La clave "publishable" es pública por diseño: es      */
+  /* seguro dejarla acá. La clave "secret" NUNCA va aquí.  */
+  /* Si se dejan vacíos, el sitio vuelve al modo local     */
+  /* (los datos se guardan solo en este navegador).        */
   supabase: {
-    url: '',
-    anonKey: ''
+    url: 'https://fdnkbruloixszfblhpmm.supabase.co',
+    anonKey: 'sb_publishable_QhCPA9Ow8oBS5nDES9zflA_IljSM7-e'
   }
 };

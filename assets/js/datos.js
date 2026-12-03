@@ -34,7 +34,7 @@ window.Datos = (function () {
     if (cargandoSdk) return cargandoSdk;
     cargandoSdk = new Promise(function (resolver, rechazar) {
       var s = document.createElement('script');
-      s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
+      s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js';
       s.crossOrigin = 'anonymous';
       s.onload = resolver;
       s.onerror = function () { rechazar(new Error('No se pudo cargar Supabase')); };
