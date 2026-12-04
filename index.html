@@ -29,9 +29,8 @@
 <!-- Formas de las olas: se definen una vez y se reutilizan en cada corte -->
 <svg class="olas-formas" aria-hidden="true" focusable="false">
   <defs>
-    <path id="ondaA" d="M-1440 128 q360 -68 720 0 q360 68 720 0 q360 -68 720 0 q360 68 720 0 q360 -68 720 0 q360 68 720 0 V-40 H-1440 Z"/>
-    <path id="ondaB" d="M-1440 96 q360 88 720 0 q360 -88 720 0 q360 88 720 0 q360 -88 720 0 q360 88 720 0 q360 -88 720 0 V-40 H-1440 Z"/>
-    <path id="ondaC" d="M-1440 62 q360 -56 720 0 q360 56 720 0 q360 -56 720 0 q360 56 720 0 q360 -56 720 0 q360 56 720 0 V-40 H-1440 Z"/>
+    <!-- La curva original del archivo WAVES: se define una vez y la usan los tres cortes -->
+    <path id="ola" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z"/>
   </defs>
 </svg>
 
@@ -84,10 +83,11 @@
 
   <!-- ============ Olas ============ -->
   <div class="olas olas--noche" aria-hidden="true">
-    <svg viewBox="0 0 1440 200" preserveAspectRatio="none">
-      <g class="olas__capa olas__capa--a"><use href="#ondaA"/></g>
-      <g class="olas__capa olas__capa--b"><use href="#ondaB"/></g>
-      <g class="olas__capa olas__capa--c"><use href="#ondaC"/></g>
+    <svg viewBox="0 24 150 28" preserveAspectRatio="none">
+      <g class="olas__capa olas__capa--1"><use href="#ola" x="50" y="3"/></g>
+      <g class="olas__capa olas__capa--2"><use href="#ola" x="50" y="0"/></g>
+      <g class="olas__capa olas__capa--3"><use href="#ola" x="50" y="9"/></g>
+      <g class="olas__capa olas__capa--4"><use href="#ola" x="50" y="6"/></g>
     </svg>
   </div>
 
@@ -123,10 +123,11 @@
 
   <!-- ============ Olas ============ -->
   <div class="olas olas--a-crema" aria-hidden="true">
-    <svg viewBox="0 0 1440 200" preserveAspectRatio="none">
-      <g class="olas__capa olas__capa--a"><use href="#ondaA"/></g>
-      <g class="olas__capa olas__capa--b"><use href="#ondaB"/></g>
-      <g class="olas__capa olas__capa--c"><use href="#ondaC"/></g>
+    <svg viewBox="0 24 150 28" preserveAspectRatio="none">
+      <g class="olas__capa olas__capa--1"><use href="#ola" x="50" y="3"/></g>
+      <g class="olas__capa olas__capa--2"><use href="#ola" x="50" y="0"/></g>
+      <g class="olas__capa olas__capa--3"><use href="#ola" x="50" y="9"/></g>
+      <g class="olas__capa olas__capa--4"><use href="#ola" x="50" y="6"/></g>
     </svg>
   </div>
 
@@ -217,16 +218,8 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </a>
     </div>
-    <div class="muro__visor">
-      <button class="muro__flecha muro__flecha--izq" id="muroAntes" type="button" aria-label="Ver publicaciones anteriores">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
-      </button>
-      <div class="muro__pista" id="muroPista">
-        <div class="marquesina" id="marquesina"></div>
-      </div>
-      <button class="muro__flecha muro__flecha--der" id="muroDespues" type="button" aria-label="Ver publicaciones siguientes">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-      </button>
+    <div class="muro__pista" id="muroPista">
+      <div class="marquesina" id="marquesina"></div>
     </div>
   </section>
 
@@ -242,10 +235,11 @@
 
   <!-- ============ Olas ============ -->
   <div class="olas olas--a-noche" aria-hidden="true">
-    <svg viewBox="0 0 1440 200" preserveAspectRatio="none">
-      <g class="olas__capa olas__capa--a"><use href="#ondaA"/></g>
-      <g class="olas__capa olas__capa--b"><use href="#ondaB"/></g>
-      <g class="olas__capa olas__capa--c"><use href="#ondaC"/></g>
+    <svg viewBox="0 24 150 28" preserveAspectRatio="none">
+      <g class="olas__capa olas__capa--1"><use href="#ola" x="50" y="3"/></g>
+      <g class="olas__capa olas__capa--2"><use href="#ola" x="50" y="0"/></g>
+      <g class="olas__capa olas__capa--3"><use href="#ola" x="50" y="9"/></g>
+      <g class="olas__capa olas__capa--4"><use href="#ola" x="50" y="6"/></g>
     </svg>
   </div>
 

@@ -32,7 +32,7 @@ window.CONFIG = {
   ],
 
   /* Segundos que se muestra cada versículo antes de cambiar */
-  versiculosIntervalo: 9,
+  versiculosIntervalo: 3,
 
   /* --- Datos para transferencia ------------------------ */
   transferencia: {
@@ -70,7 +70,9 @@ window.CONFIG = {
      Para agregar una nueva: abre la publicación en Instagram,
      copia el enlace de la barra del navegador y pégalo aquí
      arriba de la lista. Sirve igual para fotos y para reels.
-     Si la publicación se borra en Instagram, desaparece de aquí. */
+     Si la publicación se borra en Instagram, desaparece de aquí.
+     Seis es el máximo sano: la cinta las duplica para cerrar el
+     bucle, o sea doce embeds de Instagram cargando a la vez. */
   muro: {
     titulo: 'Lo último de nuestra comunidad',
     bajada: 'Las publicaciones de @jovenes_restauracion_, tal como están en Instagram.',
@@ -80,13 +82,9 @@ window.CONFIG = {
       { instagram: 'https://www.instagram.com/reel/DgJZB5XKSEY/' },
       { instagram: 'https://www.instagram.com/reel/De98mjcKqJI/' },
       { instagram: 'https://www.instagram.com/p/Defu5XglugO/'    },
-      { instagram: 'https://www.instagram.com/p/DefgeMUluF8/'    },
-      { instagram: 'https://www.instagram.com/p/DefWQhZFrib/'    },
       { instagram: 'https://www.instagram.com/p/Dd69cr2lgvY/'    },
       { instagram: 'https://www.instagram.com/reel/DcMk0Q7KK2I/' },
-      { instagram: 'https://www.instagram.com/p/DcG9t9_FkL_/'    },
-      { instagram: 'https://www.instagram.com/p/DbTuqwZlkjs/'    },
-      { instagram: 'https://www.instagram.com/reel/DYvqasWqCR-/' }
+      { instagram: 'https://www.instagram.com/p/DbTuqwZlkjs/'    }
     ]
   },
 

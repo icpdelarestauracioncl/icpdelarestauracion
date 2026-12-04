@@ -192,8 +192,9 @@ a { color: inherit; }
   transition: background var(--vel) var(--curva), color var(--vel) var(--curva);
 }
 .nav__enlace:hover { background: oklch(97.5% 0.011 85 / 0.14); }
-.cabecera.flotando .nav__enlace { color: var(--tinta-suave); }
-.cabecera.flotando .nav__enlace:hover { background: var(--crema-hund); color: var(--azul-prof); }
+/* el botón de aportar conserva su oro: no se vuelve gris al bajar */
+.cabecera.flotando .nav__enlace:not(.nav__enlace--cta) { color: var(--tinta-suave); }
+.cabecera.flotando .nav__enlace:not(.nav__enlace--cta):hover { background: var(--crema-hund); color: var(--azul-prof); }
 @media (max-width: 960px) { .nav__enlace:not(.nav__enlace--cta) { display: none; } }
 @media (max-width: 400px) {
   .marca__logo { inline-size: 40px; block-size: 40px; }
@@ -224,12 +225,19 @@ a { color: inherit; }
 .boton:active { transform: translateY(1px) scale(0.985); }
 
 .boton--oro {
-  background: var(--oro);
-  color: oklch(18% 0.04 79);
-  box-shadow: 0 1px 0 oklch(100% 0 0 / 0.25) inset,
-              0 10px 24px -14px oklch(63% 0.117 79 / 0.9);
+  /* El oro al 63% quedaba mostaza apagado y la letra casi negra encima.
+     Sube a un dorado luminoso con texto café oscuro: se lee de lejos. */
+  background: linear-gradient(170deg, oklch(88% 0.125 90), oklch(80% 0.135 83) 62%, oklch(75% 0.13 80));
+  color: oklch(28% 0.07 62);
+  box-shadow: 0 1px 0 oklch(100% 0 0 / 0.45) inset,
+              0 10px 26px -14px oklch(75% 0.13 82 / 0.95);
 }
-.boton--oro:hover { background: var(--oro-claro); box-shadow: 0 12px 30px -14px oklch(63% 0.117 79 / 1); }
+.boton--oro:hover {
+  background: linear-gradient(170deg, oklch(93% 0.1 92), oklch(86% 0.125 85) 60%, oklch(81% 0.13 82));
+  color: oklch(24% 0.065 60);
+  box-shadow: 0 1px 0 oklch(100% 0 0 / 0.5) inset,
+              0 14px 32px -14px oklch(78% 0.13 84 / 1);
+}
 
 .boton--solido { background: var(--azul-prof); color: var(--crema); }
 .boton--solido:hover { background: var(--azul); }
@@ -599,10 +607,10 @@ a { color: inherit; }
 @media (prefers-reduced-motion: reduce) { .revelar { opacity: 1; translate: 0 0; } }
 
 /* ============================================================
-   12. Olas por capas entre secciones
-   Tres curvas con fases y velocidades distintas. Cada capa tapa
-   a la anterior, así se leen como bandas que se cruzan.
-   El translate es de 1440 (un período exacto): el bucle no salta.
+   12. Olas entre secciones
+   Es la curva y la animación del archivo WAVES tal cual: cuatro
+   capas de la misma forma, desfasadas y a distinta opacidad.
+   Lo único que cambia es el alto y el color de cada corte.
    ============================================================ */
 .olas-formas { position: absolute; inline-size: 0; block-size: 0; overflow: hidden; }
 
@@ -617,44 +625,31 @@ a { color: inherit; }
 .olas svg {
   display: block;
   inline-size: 100%;
-  block-size: var(--ola-alto, clamp(96px, 14vw, 190px));
+  block-size: var(--ola-alto, clamp(90px, 13vw, 170px));
+  overflow: hidden;
 }
-.olas__capa--a use { fill: var(--ola-a); }
-.olas__capa--b use { fill: var(--ola-b); }
-.olas__capa--c use { fill: var(--ola-c); }
+.olas__capa use { fill: var(--ola-color); }
+.olas__capa--2 use { opacity: 0.4; }
+.olas__capa--3 use { opacity: 0.3; }
+.olas__capa--4 use { opacity: 0.2; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .olas__capa--a { animation: onda-izq 26s linear infinite; }
-  .olas__capa--b { animation: onda-der 19s linear infinite; }
-  .olas__capa--c { animation: onda-izq 34s linear infinite; }
+  .olas__capa--1 { animation: ola-ida    13s linear infinite; }
+  .olas__capa--2 { animation: ola-vuelta 10s linear infinite; }
+  .olas__capa--3 { animation: ola-ida     8s linear infinite; }
+  .olas__capa--4 { animation: ola-vuelta 16s linear infinite; }
 }
-@keyframes onda-izq { from { transform: translateX(0);        } to { transform: translateX(-1440px); } }
-@keyframes onda-der { from { transform: translateX(-1440px);  } to { transform: translateX(0);       } }
+@keyframes ola-ida    { from { transform: translateX(85px);  } to { transform: translateX(-90px); } }
+@keyframes ola-vuelta { from { transform: translateX(-90px); } to { transform: translateX(85px);  } }
 
-/* Corte entre dos secciones oscuras: crestas apenas más claras */
-.olas--noche {
-  --ola-fondo: var(--azul-noche);
-  --ola-a: oklch(34% 0.105 277);
-  --ola-b: oklch(25% 0.088 276);
-  --ola-c: var(--azul-noche);
-  --ola-alto: clamp(70px, 10vw, 140px);
-}
+/* Corte entre dos secciones oscuras: la ola se ve apenas más clara */
+.olas--noche  { --ola-fondo: var(--azul-noche); --ola-color: oklch(32% 0.105 277); --ola-alto: clamp(70px, 10vw, 130px); }
 
 /* De sección oscura a sección clara */
-.olas--a-crema {
-  --ola-fondo: var(--crema);
-  --ola-a: oklch(63% 0.1 281);
-  --ola-b: oklch(38% 0.118 277);
-  --ola-c: var(--azul-noche);
-}
+.olas--a-crema { --ola-fondo: var(--azul-noche); --ola-color: var(--crema); }
 
 /* De sección clara a sección oscura */
-.olas--a-noche {
-  --ola-fondo: var(--azul-noche);
-  --ola-a: oklch(66% 0.095 281);
-  --ola-b: oklch(87% 0.038 285);
-  --ola-c: var(--papel);
-}
+.olas--a-noche { --ola-fondo: var(--papel); --ola-color: var(--azul-noche); }
 
 /* ============================================================
    13. Rotador de salmos
@@ -769,60 +764,37 @@ a { color: inherit; }
 }
 .muro__enlace:hover { gap: 0.8rem; color: var(--verde); }
 
-/* El muro ya no es un marquee infinito: cada tarjeta es un embed real
-   de Instagram, y 24 iframes en bucle serían insostenibles. Es un
-   carrusel con scroll-snap que avanza solo y se detiene al tocarlo. */
-.muro__visor {
-  position: relative;
-  display: flex; align-items: center;
-}
+/* Cinta continua. La animación la crea app.js con la Web Animations
+   API para poder bajarle la velocidad al pasar el mouse sin que el
+   movimiento salte: cambiar animation-duration en CSS sí salta. */
 .muro__pista {
   position: relative;
-  flex: 1 1 auto;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-  scroll-padding-inline: var(--gutter);
-  overscroll-behavior-x: contain;
+  overflow: hidden;
 }
-.muro__pista::-webkit-scrollbar { display: none; }
-
 .marquesina {
   display: flex;
   inline-size: max-content;
   gap: 1rem;
-  padding-inline: var(--gutter);
   padding-block: 0.4rem 1rem;
+  will-change: transform;
 }
+.muro__pista::before, .muro__pista::after {
+  content: '';
+  position: absolute; inset-block: 0;
+  inline-size: clamp(1.5rem, 7vw, 6rem);
+  z-index: 2; pointer-events: none;
+}
+.muro__pista::before { inset-inline-start: 0; background: linear-gradient(to right, var(--papel), transparent); }
+.muro__pista::after  { inset-inline-end: 0;  background: linear-gradient(to left,  var(--papel), transparent); }
 
-.muro__flecha {
-  position: absolute;
-  z-index: 3;
-  inset-block-start: 38%;
-  inline-size: 44px; block-size: 44px;
-  display: grid; place-items: center;
-  border: 1px solid var(--linea);
-  border-radius: 50%;
-  background: var(--papel);
-  color: var(--azul-prof);
-  box-shadow: var(--sombra);
-  cursor: pointer;
-  transition: transform 220ms var(--sale), box-shadow 220ms var(--sale), opacity 220ms var(--curva);
+@media (prefers-reduced-motion: reduce) {
+  .muro__pista { overflow-x: auto; scroll-snap-type: x mandatory; }
+  .posteo { scroll-snap-align: start; }
 }
-.muro__flecha svg { inline-size: 20px; block-size: 20px; }
-.muro__flecha--izq { inset-inline-start: clamp(0.3rem, 2vw, 1.4rem); }
-.muro__flecha--der { inset-inline-end:   clamp(0.3rem, 2vw, 1.4rem); }
-.muro__flecha:hover { transform: scale(1.1); box-shadow: var(--sombra-alt); }
-.muro__flecha:active { transform: scale(0.94); }
-.muro__flecha[disabled] { opacity: 0.32; cursor: default; transform: none; }
-@media (max-width: 640px) { .muro__flecha { display: none; } }
 
 .posteo {
   inline-size: clamp(252px, 29vw, 304px);
   flex: none;
-  scroll-snap-align: start;
   text-decoration: none;
   color: inherit;
   display: grid;

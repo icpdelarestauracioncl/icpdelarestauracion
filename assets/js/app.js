@@ -137,7 +137,7 @@
 
   function arrancarSalmos() {
     clearInterval(salmos.reloj);
-    var cada = Math.max(4, Number(C.versiculosIntervalo || 9)) * 1000;
+    var cada = Math.max(2.5, Number(C.versiculosIntervalo || 9)) * 1000;
     salmos.reloj = setInterval(function () {
       irASalmo((salmos.indice + 1) % salmos.lista.length);
     }, cada);
@@ -269,8 +269,10 @@
       enlace.hidden = true;
     }
 
-    pista.innerHTML = posts.map(tarjetaPosteo).join('');
-    prepararCarrusel();
+    /* duplicada: la animación va de 0 a -50%, así el bucle calza exacto */
+    var tarjetas = posts.map(tarjetaPosteo).join('');
+    pista.innerHTML = tarjetas + tarjetas;
+    prepararCinta(posts.length);
   }
 
   /* De cualquier enlace de Instagram saca el código y arma el embed
@@ -317,64 +319,32 @@
       : '<div class="posteo">' + cuerpo + '</div>';
   }
 
-  /* Carrusel del muro: avanza solo, se detiene si lo tocas. */
-  function prepararCarrusel() {
-    var pista  = document.getElementById('muroPista');
-    var antes  = document.getElementById('muroAntes');
-    var desp   = document.getElementById('muroDespues');
-    var seccion = document.getElementById('muro');
-    if (!pista || !antes || !desp) return;
+  /* La cinta no para nunca. Al pasar el mouse baja a paso lento,
+     pero sigue caminando. Se maneja con la Web Animations API:
+     cambiar playbackRate no corta ni salta el movimiento, cosa que
+     tocar animation-duration en CSS sí hace. */
+  function prepararCinta(cuantas) {
+    var pista = document.getElementById('marquesina');
+    var visor = document.getElementById('muroPista');
+    if (!pista || !visor) return;
 
-    function paso() {
-      var t = pista.querySelector('.posteo');
-      return t ? t.getBoundingClientRect().width + 16 : 300;
-    }
-    function mover(dir) {
-      pista.scrollBy({ left: dir * paso(), behavior: menosMovimiento.matches ? 'auto' : 'smooth' });
-    }
-    function estado() {
-      antes.disabled = pista.scrollLeft < 8;
-      desp.disabled  = pista.scrollLeft > pista.scrollWidth - pista.clientWidth - 8;
-    }
+    if (menosMovimiento.matches || !pista.animate) return;
 
-    antes.addEventListener('click', function () { mover(-1); frenar(); });
-    desp.addEventListener('click',  function () { mover(1);  frenar(); });
-    pista.addEventListener('scroll', estado, { passive: true });
-    estado();
+    var segundos = Math.max(45, cuantas * 11);
+    var cinta = pista.animate(
+      [{ transform: 'translate3d(0, 0, 0)' }, { transform: 'translate3d(-50%, 0, 0)' }],
+      { duration: segundos * 1000, iterations: Infinity, easing: 'linear' }
+    );
 
-    if (menosMovimiento.matches) return;
+    visor.addEventListener('mouseenter', function () { cinta.playbackRate = 0.22; });
+    visor.addEventListener('mouseleave', function () { cinta.playbackRate = 1; });
+    visor.addEventListener('focusin',    function () { cinta.playbackRate = 0.22; });
+    visor.addEventListener('focusout',   function () { cinta.playbackRate = 1; });
 
-    /* Si la persona interactúa, el avance automático calla un rato.
-       Nada peor que una tarjeta que se mueve justo al ir a tocarla. */
-    var pausaHasta = 0;
-    function frenar() { pausaHasta = Date.now() + 14000; }
-    ['pointerdown', 'wheel', 'touchstart', 'focusin'].forEach(function (ev) {
-      pista.addEventListener(ev, frenar, { passive: true });
+    /* con la pestaña en segundo plano no tiene sentido gastar batería */
+    document.addEventListener('visibilitychange', function () {
+      document.hidden ? cinta.pause() : cinta.play();
     });
-    var visor = pista.parentNode;
-    visor.addEventListener('pointerenter', function () { pausaHasta = Infinity; });
-    visor.addEventListener('pointerleave', function () { pausaHasta = 0; });
-
-    var reloj = null;
-    function tic() {
-      if (document.hidden || Date.now() < pausaHasta) return;
-      if (pista.scrollLeft >= pista.scrollWidth - pista.clientWidth - 8) {
-        pista.scrollTo({ left: 0, behavior: 'smooth' });
-      } else {
-        mover(1);
-      }
-    }
-
-    if ('IntersectionObserver' in window && seccion) {
-      new IntersectionObserver(function (entradas) {
-        entradas.forEach(function (e) {
-          if (e.isIntersecting && !reloj) { reloj = setInterval(tic, 5200); }
-          else if (!e.isIntersecting && reloj) { clearInterval(reloj); reloj = null; }
-        });
-      }, { threshold: 0.2 }).observe(seccion);
-    } else {
-      reloj = setInterval(tic, 5200);
-    }
   }
 
   /* ---------- destellos de la portada ---------- */
