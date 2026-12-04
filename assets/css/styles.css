@@ -148,10 +148,16 @@ a { color: inherit; }
   inline-size: 48px; block-size: 48px;
   object-fit: contain;
   flex: none;
-  filter: drop-shadow(0 1px 6px oklch(14% 0.05 275 / 0.55));
-  transition: filter var(--vel) var(--curva);
+  /* El emblema es azul marino: sobre la portada oscura desaparecía.
+     Va sobre una placa clara para que se lea igual en los dos estados. */
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--papel);
+  box-shadow: 0 2px 12px oklch(14% 0.05 275 / 0.4);
+  transition: box-shadow var(--vel) var(--curva), transform 420ms var(--sale);
 }
-.cabecera.flotando .marca__logo { filter: none; }
+.cabecera.flotando .marca__logo { box-shadow: 0 1px 4px oklch(22% 0.079 275 / 0.16); }
+.marca:hover .marca__logo { transform: rotate(-6deg) scale(1.06); }
 .marca__texto { display: grid; min-width: 0; }
 .marca__nombre {
   font-family: var(--display);
@@ -254,17 +260,19 @@ a { color: inherit; }
 .portada__medio img {
   inline-size: 100%; block-size: 100%;
   object-fit: cover;
-  object-position: 58% 34%;
-  filter: saturate(0.82) contrast(1.04);
+  object-position: 72% 38%;   /* corre el encuadre: el emblema del collage estorbaba al título */
+  filter: saturate(1.02) contrast(1.02) brightness(1.1);
   animation: respirar 32s var(--curva) infinite alternate;
 }
 @keyframes respirar { from { transform: scale(1.03); } to { transform: scale(1.12); } }
 
 .portada__velo {
   position: absolute; inset: 0; z-index: -1;
+  /* Oscurece la columna del texto y deja respirar la foto hacia la
+     derecha. Antes tapaba casi todo (0.92-0.98) y no se veía nada. */
   background:
-    radial-gradient(118% 82% at 22% 8%, oklch(22% 0.079 275 / 0.5) 0%, oklch(16% 0.054 275 / 0.92) 62%, oklch(14% 0.05 275 / 0.98) 100%),
-    linear-gradient(to top, oklch(14% 0.05 275) 4%, oklch(15% 0.052 275 / 0.82) 32%, oklch(22% 0.079 275 / 0.45) 72%);
+    linear-gradient(to right, oklch(13% 0.045 275 / 0.82) 0%, oklch(15% 0.052 275 / 0.6) 42%, oklch(17% 0.058 275 / 0.3) 72%, oklch(18% 0.06 275 / 0.22) 100%),
+    linear-gradient(to top, oklch(13% 0.045 275 / 0.9) 0%, oklch(15% 0.052 275 / 0.6) 30%, oklch(17% 0.058 275 / 0.38) 64%, oklch(19% 0.065 275 / 0.34) 100%);
 }
 
 .portada__cuerpo {
@@ -591,35 +599,61 @@ a { color: inherit; }
 @media (prefers-reduced-motion: reduce) { .revelar { opacity: 1; translate: 0 0; } }
 
 /* ============================================================
-   12. Olas animadas entre secciones
-   Motion: transform en bucle lineal → corre en el compositor.
+   12. Olas por capas entre secciones
+   Tres curvas con fases y velocidades distintas. Cada capa tapa
+   a la anterior, así se leen como bandas que se cruzan.
+   El translate es de 1440 (un período exacto): el bucle no salta.
    ============================================================ */
+.olas-formas { position: absolute; inline-size: 0; block-size: 0; overflow: hidden; }
+
 .olas {
   display: block;
   line-height: 0;
   position: relative;
   margin-block: -1px;          /* sella la unión con la sección vecina */
   pointer-events: none;
+  background: var(--ola-fondo);
 }
 .olas svg {
   display: block;
   inline-size: 100%;
-  block-size: clamp(48px, 7vw, 96px);
+  block-size: var(--ola-alto, clamp(96px, 14vw, 190px));
 }
-.olas--invertida { transform: rotate(180deg); }
+.olas__capa--a use { fill: var(--ola-a); }
+.olas__capa--b use { fill: var(--ola-b); }
+.olas__capa--c use { fill: var(--ola-c); }
 
-.olas__capa > use { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .olas__capa--a { animation: onda-izq 26s linear infinite; }
+  .olas__capa--b { animation: onda-der 19s linear infinite; }
+  .olas__capa--c { animation: onda-izq 34s linear infinite; }
+}
+@keyframes onda-izq { from { transform: translateX(0);        } to { transform: translateX(-1440px); } }
+@keyframes onda-der { from { transform: translateX(-1440px);  } to { transform: translateX(0);       } }
 
-.olas__capa--1 > use { opacity: 1;   animation: ola-ida   13s linear infinite; }
-.olas__capa--2 > use { opacity: 0.4; animation: ola-vuelta 10s linear infinite; }
-.olas__capa--3 > use { opacity: 0.3; animation: ola-ida    8s linear infinite; }
-.olas__capa--4 > use { opacity: 0.2; animation: ola-vuelta 16s linear infinite; }
+/* Corte entre dos secciones oscuras: crestas apenas más claras */
+.olas--noche {
+  --ola-fondo: var(--azul-noche);
+  --ola-a: oklch(34% 0.105 277);
+  --ola-b: oklch(25% 0.088 276);
+  --ola-c: var(--azul-noche);
+  --ola-alto: clamp(70px, 10vw, 140px);
+}
 
-@keyframes ola-ida    { from { transform: translateX(85px);  } to { transform: translateX(-90px); } }
-@keyframes ola-vuelta { from { transform: translateX(-90px); } to { transform: translateX(85px);  } }
+/* De sección oscura a sección clara */
+.olas--a-crema {
+  --ola-fondo: var(--crema);
+  --ola-a: oklch(63% 0.1 281);
+  --ola-b: oklch(38% 0.118 277);
+  --ola-c: var(--azul-noche);
+}
 
-@media (prefers-reduced-motion: reduce) {
-  .olas__capa > use { animation: none !important; }
+/* De sección clara a sección oscura */
+.olas--a-noche {
+  --ola-fondo: var(--azul-noche);
+  --ola-a: oklch(66% 0.095 281);
+  --ola-b: oklch(87% 0.038 285);
+  --ola-c: var(--papel);
 }
 
 /* ============================================================
@@ -628,28 +662,39 @@ a { color: inherit; }
 .salmos {
   position: relative;
   margin-block-start: clamp(1.3rem, 2.6vw, 1.9rem);
-  min-block-size: 7rem;
   max-inline-size: 46ch;
-  border-inline-start: 2px solid oklch(63% 0.117 79 / 0.65);
-  padding-inline-start: 1.1rem;
+  overflow: hidden;
+}
+/* Las tarjetas van en fila y el riel camina de lado:
+   una sola propiedad animada (transform) y el bucle no salta. */
+.salmos__riel {
+  display: flex;
+  align-items: stretch;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+  transition: transform 820ms var(--mueve);
 }
 .salmo {
-  position: absolute;
-  inset-block-start: 0; inset-inline: 0;
-  opacity: 0;
-  transform: translateY(14px);
-  transition: opacity 620ms var(--sale), transform 620ms var(--sale);
-  pointer-events: none;
+  flex: 0 0 100%;
+  inline-size: 100%;
+  margin: 0;
+  padding-inline-end: 0.9rem;   /* el aire entre tarjeta y tarjeta */
 }
-.salmo[data-activo='true'] {
-  opacity: 1;
-  transform: none;
-  pointer-events: auto;
+.salmo__caja {
+  block-size: 100%;
+  min-block-size: 7rem;
+  padding: clamp(0.95rem, 2.2vw, 1.3rem) clamp(1rem, 2.4vw, 1.4rem);
+  border-radius: var(--radio);
+  border: 1px solid oklch(97.5% 0.011 85 / 0.13);
+  border-inline-start: 2px solid oklch(63% 0.117 79 / 0.75);
+  background: oklch(19% 0.065 275 / 0.42);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  opacity: 0.3;
+  transform: scale(0.97);
+  transition: opacity 700ms var(--sale), transform 700ms var(--sale);
 }
-.salmo[data-saliendo='true'] {
-  opacity: 0;
-  transform: translateY(-14px);
-}
+.salmo[data-activo='true'] .salmo__caja { opacity: 1; transform: scale(1); }
 .salmo__texto {
   font-family: var(--display);
   font-size: var(--t-md);
@@ -686,8 +731,9 @@ a { color: inherit; }
 .salmos__paso:hover { background: oklch(97.5% 0.011 85 / 0.5); }
 
 @media (prefers-reduced-motion: reduce) {
-  .salmo { transition: opacity 400ms linear; transform: none; }
-  .salmo[data-saliendo='true'] { transform: none; }
+  .salmos__riel { transition: none; }
+  .salmo__caja { transition: opacity 300ms linear; transform: none; }
+  .salmo[data-activo='true'] .salmo__caja { transform: none; }
 }
 
 /* ============================================================
@@ -723,31 +769,60 @@ a { color: inherit; }
 }
 .muro__enlace:hover { gap: 0.8rem; color: var(--verde); }
 
+/* El muro ya no es un marquee infinito: cada tarjeta es un embed real
+   de Instagram, y 24 iframes en bucle serían insostenibles. Es un
+   carrusel con scroll-snap que avanza solo y se detiene al tocarlo. */
+.muro__visor {
+  position: relative;
+  display: flex; align-items: center;
+}
+.muro__pista {
+  position: relative;
+  flex: 1 1 auto;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  scroll-padding-inline: var(--gutter);
+  overscroll-behavior-x: contain;
+}
+.muro__pista::-webkit-scrollbar { display: none; }
+
 .marquesina {
   display: flex;
   inline-size: max-content;
   gap: 1rem;
-  will-change: transform;
-  animation: desfile 68s linear infinite;
+  padding-inline: var(--gutter);
+  padding-block: 0.4rem 1rem;
 }
-.marquesina:hover { animation-play-state: paused; }
-@keyframes desfile {
-  from { transform: translate3d(-50%, 0, 0); }
-  to   { transform: translate3d(0, 0, 0); }
+
+.muro__flecha {
+  position: absolute;
+  z-index: 3;
+  inset-block-start: 38%;
+  inline-size: 44px; block-size: 44px;
+  display: grid; place-items: center;
+  border: 1px solid var(--linea);
+  border-radius: 50%;
+  background: var(--papel);
+  color: var(--azul-prof);
+  box-shadow: var(--sombra);
+  cursor: pointer;
+  transition: transform 220ms var(--sale), box-shadow 220ms var(--sale), opacity 220ms var(--curva);
 }
-.muro__pista { position: relative; }
-.muro__pista::before, .muro__pista::after {
-  content: '';
-  position: absolute; inset-block: 0;
-  inline-size: clamp(2rem, 8vw, 7rem);
-  z-index: 2; pointer-events: none;
-}
-.muro__pista::before { inset-inline-start: 0; background: linear-gradient(to right, var(--papel), transparent); }
-.muro__pista::after  { inset-inline-end: 0;  background: linear-gradient(to left,  var(--papel), transparent); }
+.muro__flecha svg { inline-size: 20px; block-size: 20px; }
+.muro__flecha--izq { inset-inline-start: clamp(0.3rem, 2vw, 1.4rem); }
+.muro__flecha--der { inset-inline-end:   clamp(0.3rem, 2vw, 1.4rem); }
+.muro__flecha:hover { transform: scale(1.1); box-shadow: var(--sombra-alt); }
+.muro__flecha:active { transform: scale(0.94); }
+.muro__flecha[disabled] { opacity: 0.32; cursor: default; transform: none; }
+@media (max-width: 640px) { .muro__flecha { display: none; } }
 
 .posteo {
-  inline-size: clamp(190px, 22vw, 262px);
+  inline-size: clamp(252px, 29vw, 304px);
   flex: none;
+  scroll-snap-align: start;
   text-decoration: none;
   color: inherit;
   display: grid;
@@ -768,9 +843,24 @@ a { color: inherit; }
   object-fit: cover;
   display: block;
 }
+.posteo__marco--ig {
+  aspect-ratio: auto;
+  block-size: 470px;
+  background: #fff;
+}
+.posteo__marco--ig iframe {
+  inline-size: 100%; block-size: 100%;
+  border: 0; display: block;
+}
+/* el iframe de Instagram se come el hover, así que la tarjeta no se levanta */
+.posteo--ig .posteo__marco { transition: box-shadow 260ms var(--sale); }
+
 @media (hover: hover) and (pointer: fine) {
   .posteo:hover .posteo__marco { transform: translateY(-5px); box-shadow: var(--sombra-alt); }
+  .posteo--ig:hover .posteo__marco { transform: none; box-shadow: var(--sombra-alt); }
+  .posteo:hover .posteo__marco img { transform: scale(1.06); }
 }
+.posteo__marco img { transition: transform 620ms var(--sale); }
 .posteo__texto {
   font-size: var(--t-sm);
   font-weight: 500;
@@ -799,9 +889,8 @@ a { color: inherit; }
 .posteo__marca svg { inline-size: 14px; block-size: 14px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .marquesina { animation: none; }
-  .muro__pista { overflow-x: auto; scroll-snap-type: x mandatory; }
-  .posteo { scroll-snap-align: start; }
+  .muro__pista { scroll-behavior: auto; }
+  .posteo__marco img { transition: none; }
 }
 
 /* ============================================================
@@ -862,4 +951,142 @@ a { color: inherit; }
   color: oklch(18% 0.04 79);
   font-size: 0.78rem; font-weight: 700;
   font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================
+   17. Vida: detalles en movimiento
+   Regla de oro: sólo transform y opacity (corren en el
+   compositor), y todo se apaga con prefers-reduced-motion.
+   ============================================================ */
+
+/* --- 17.1 Barra de progreso de lectura ------------------- */
+.progreso-lectura {
+  position: fixed;
+  inset-block-start: 0; inset-inline: 0;
+  block-size: 3px;
+  z-index: 60;
+  pointer-events: none;
+  background: transparent;
+}
+.progreso-lectura > span {
+  display: block;
+  block-size: 100%;
+  transform: scaleX(var(--avance, 0));
+  transform-origin: 0 50%;
+  background: linear-gradient(to right, var(--oro), var(--oro-claro), var(--verde-claro));
+  will-change: transform;
+}
+
+/* --- 17.2 Destellos sobre la portada --------------------- */
+.destellos {
+  position: absolute; inset: 0; z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.destello {
+  position: absolute;
+  inline-size: var(--d, 4px); block-size: var(--d, 4px);
+  border-radius: 50%;
+  background: var(--oro-claro);
+  opacity: 0;
+  filter: blur(0.3px);
+  box-shadow: 0 0 10px 1px oklch(76% 0.118 82 / 0.55);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .destello { animation: flotar var(--dur, 15s) linear var(--espera, 0s) infinite; }
+}
+@keyframes flotar {
+  0%   { opacity: 0;    transform: translate3d(0, 0, 0) scale(0.6); }
+  12%  { opacity: 0.75; }
+  70%  { opacity: 0.5;  }
+  100% { opacity: 0;    transform: translate3d(var(--deriva, 20px), -190px, 0) scale(1.05); }
+}
+
+/* --- 17.3 Títulos que entran palabra por palabra --------- */
+.palabra {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.palabra > span {
+  display: inline-block;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .revelar .palabra > span {
+    transform: translateY(105%);
+    transition: transform 720ms var(--sale);
+    transition-delay: calc(var(--i, 0) * 55ms);
+  }
+  .revelar[data-visto='true'] .palabra > span { transform: translateY(0); }
+}
+
+/* --- 17.4 Brillo que cruza el botón principal ------------ */
+.boton--oro { position: relative; overflow: hidden; isolation: isolate; }
+.boton--oro::after {
+  content: '';
+  position: absolute; inset-block: 0;
+  inline-size: 45%;
+  inset-inline-start: -60%;
+  z-index: -1;
+  background: linear-gradient(100deg, transparent, oklch(100% 0 0 / 0.55), transparent);
+  transform: skewX(-18deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .boton--oro::after { animation: destello-boton 4.6s var(--curva) 1.4s infinite; }
+  .boton--oro:hover::after { animation-duration: 1.5s; }
+}
+@keyframes destello-boton {
+  0%, 62% { transform: translateX(0) skewX(-18deg); }
+  88%     { transform: translateX(340%) skewX(-18deg); }
+  100%    { transform: translateX(340%) skewX(-18deg); }
+}
+
+/* --- 17.5 Aro que late detrás de la cifra ---------------- */
+.contador__cifra { position: relative; }
+.contador__cifra::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%; inset-inline-start: 50%;
+  inline-size: 1.35em; block-size: 1.35em;
+  margin: -0.675em 0 0 -0.675em;
+  border-radius: 50%;
+  border: 1px solid oklch(63% 0.117 79 / 0.3);
+  opacity: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .contador__cifra[data-cargando='false']::before { animation: latido 3.8s var(--curva) infinite; }
+}
+@keyframes latido {
+  0%   { opacity: 0;    transform: scale(0.78); }
+  28%  { opacity: 0.85; }
+  100% { opacity: 0;    transform: scale(1.5); }
+}
+
+/* --- 17.6 Filas de la transferencia, escalonadas --------- */
+@media (prefers-reduced-motion: no-preference) {
+  .revelar[data-visto='true'] .escalonado > * {
+    animation: subir-fila 620ms var(--sale) backwards;
+    animation-delay: calc(var(--j, 0) * 70ms);
+  }
+}
+@keyframes subir-fila {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* --- 17.7 Redes sociales: el icono se levanta ------------ */
+.redes__lista a, .redes__lista > li > a {
+  transition: transform 300ms var(--sale), color 220ms var(--curva);
+}
+@media (hover: hover) and (pointer: fine) {
+  .redes__lista a:hover { transform: translateY(-6px) scale(1.04); }
+}
+
+/* --- 17.8 Parallax suave de la foto de portada ----------- */
+.portada__medio { will-change: transform; }
+@media (prefers-reduced-motion: no-preference) {
+  .portada__medio { transform: translate3d(0, var(--parallax, 0px), 0); }
 }

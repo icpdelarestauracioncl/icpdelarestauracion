@@ -81,12 +81,18 @@
     salmos.lista = (C.versiculos || []).filter(function (v) { return v && v.texto; });
     if (!salmos.lista.length) { salmos.contenedor.hidden = true; if (salmos.pasos) salmos.pasos.hidden = true; return; }
 
-    salmos.contenedor.innerHTML = salmos.lista.map(function (v, n) {
-      return '<blockquote class="salmo" data-activo="' + (n === 0 ? 'true' : 'false') + '">' +
-        '<span class="salmo__texto">' + escapar(v.texto) + '</span>' +
-        '<cite class="salmo__ref">' + escapar(v.ref || '') + '</cite>' +
-      '</blockquote>';
-    }).join('');
+    salmos.contenedor.innerHTML =
+      '<div class="salmos__riel" id="salmosRiel">' +
+      salmos.lista.map(function (v, n) {
+        return '<blockquote class="salmo" data-activo="' + (n === 0 ? 'true' : 'false') + '">' +
+          '<div class="salmo__caja">' +
+            '<span class="salmo__texto">' + escapar(v.texto) + '</span>' +
+            '<cite class="salmo__ref">' + escapar(v.ref || '') + '</cite>' +
+          '</div>' +
+        '</blockquote>';
+      }).join('') +
+      '</div>';
+    salmos.riel = document.getElementById('salmosRiel');
 
     if (salmos.lista.length < 2) { if (salmos.pasos) salmos.pasos.hidden = true; return; }
 
@@ -113,18 +119,12 @@
     var piezas = salmos.contenedor.querySelectorAll('.salmo');
     if (destino === salmos.indice || !piezas.length) return;
 
-    var saliendo = piezas[salmos.indice];
-    var entrando = piezas[destino];
-
-    saliendo.dataset.activo = 'false';
-    saliendo.dataset.saliendo = 'true';
-    setTimeout(function () { saliendo.dataset.saliendo = 'false'; }, 620);
-
-    entrando.dataset.saliendo = 'false';
-    /* un cuadro de respiro para que la transición arranque desde abajo */
-    requestAnimationFrame(function () {
-      requestAnimationFrame(function () { entrando.dataset.activo = 'true'; });
-    });
+    /* el riel camina: una tarjeta entra por un lado y la otra sale por el otro */
+    if (salmos.riel) {
+      salmos.riel.style.transform = 'translate3d(' + (-destino * 100) + '%, 0, 0)';
+    }
+    piezas[salmos.indice].dataset.activo = 'false';
+    piezas[destino].dataset.activo = 'true';
 
     salmos.indice = destino;
 
@@ -251,7 +251,9 @@
     var muro = C.muro || {};
     if (!pista) return;
 
-    var posts = (muro.publicaciones || []).filter(function (p) { return p && p.medio; });
+    var posts = (muro.publicaciones || []).filter(function (p) {
+      return p && (p.instagram || p.medio);
+    });
     var seccion = document.getElementById('muro');
 
     if (!posts.length) { if (seccion) seccion.hidden = true; return; }
@@ -267,16 +269,33 @@
       enlace.hidden = true;
     }
 
-    var tarjetas = posts.map(tarjetaPosteo).join('');
-    /* duplicada: el keyframe va de -50% a 0, así el bucle calza exacto */
-    pista.innerHTML = tarjetas + tarjetas;
+    pista.innerHTML = posts.map(tarjetaPosteo).join('');
+    prepararCarrusel();
+  }
 
-    /* la velocidad depende de cuántas tarjetas haya, para que
-       el desplazamiento se vea igual con 4 o con 20 */
-    pista.style.animationDuration = Math.max(28, posts.length * 8.5) + 's';
+  /* De cualquier enlace de Instagram saca el código y arma el embed
+     oficial. Sirve igual para /p/, /reel/ y /tv/. */
+  function codigoInstagram(url) {
+    var m = String(url || '').match(/instagram\.com\/(?:[^\/]+\/)?(?:p|reel|reels|tv)\/([A-Za-z0-9_-]+)/);
+    return m ? m[1] : '';
   }
 
   function tarjetaPosteo(p) {
+    var codigo = codigoInstagram(p.instagram || p.enlace);
+
+    if (codigo) {
+      /* El embed de Instagram trae su propia cabecera, su foto o video
+         y su pie. Es la publicación de verdad, no una copia. */
+      return '<article class="posteo posteo--ig">' +
+               '<div class="posteo__marco posteo__marco--ig">' +
+                 '<iframe src="https://www.instagram.com/p/' + escapar(codigo) + '/embed/"' +
+                 ' loading="lazy" scrolling="no" frameborder="0"' +
+                 ' title="Publicación de Instagram de la iglesia"' +
+                 ' allow="encrypted-media; clipboard-write"></iframe>' +
+               '</div>' +
+             '</article>';
+    }
+
     var esVideo = /\.(mp4|webm|mov)$/i.test(p.medio);
     var medio = esVideo
       ? '<video src="' + escapar(p.medio) + '" autoplay muted loop playsinline preload="metadata"></video>'
@@ -296,6 +315,136 @@
     return p.enlace
       ? '<a class="posteo" href="' + escapar(p.enlace) + '" target="_blank" rel="noopener noreferrer">' + cuerpo + '</a>'
       : '<div class="posteo">' + cuerpo + '</div>';
+  }
+
+  /* Carrusel del muro: avanza solo, se detiene si lo tocas. */
+  function prepararCarrusel() {
+    var pista  = document.getElementById('muroPista');
+    var antes  = document.getElementById('muroAntes');
+    var desp   = document.getElementById('muroDespues');
+    var seccion = document.getElementById('muro');
+    if (!pista || !antes || !desp) return;
+
+    function paso() {
+      var t = pista.querySelector('.posteo');
+      return t ? t.getBoundingClientRect().width + 16 : 300;
+    }
+    function mover(dir) {
+      pista.scrollBy({ left: dir * paso(), behavior: menosMovimiento.matches ? 'auto' : 'smooth' });
+    }
+    function estado() {
+      antes.disabled = pista.scrollLeft < 8;
+      desp.disabled  = pista.scrollLeft > pista.scrollWidth - pista.clientWidth - 8;
+    }
+
+    antes.addEventListener('click', function () { mover(-1); frenar(); });
+    desp.addEventListener('click',  function () { mover(1);  frenar(); });
+    pista.addEventListener('scroll', estado, { passive: true });
+    estado();
+
+    if (menosMovimiento.matches) return;
+
+    /* Si la persona interactúa, el avance automático calla un rato.
+       Nada peor que una tarjeta que se mueve justo al ir a tocarla. */
+    var pausaHasta = 0;
+    function frenar() { pausaHasta = Date.now() + 14000; }
+    ['pointerdown', 'wheel', 'touchstart', 'focusin'].forEach(function (ev) {
+      pista.addEventListener(ev, frenar, { passive: true });
+    });
+    var visor = pista.parentNode;
+    visor.addEventListener('pointerenter', function () { pausaHasta = Infinity; });
+    visor.addEventListener('pointerleave', function () { pausaHasta = 0; });
+
+    var reloj = null;
+    function tic() {
+      if (document.hidden || Date.now() < pausaHasta) return;
+      if (pista.scrollLeft >= pista.scrollWidth - pista.clientWidth - 8) {
+        pista.scrollTo({ left: 0, behavior: 'smooth' });
+      } else {
+        mover(1);
+      }
+    }
+
+    if ('IntersectionObserver' in window && seccion) {
+      new IntersectionObserver(function (entradas) {
+        entradas.forEach(function (e) {
+          if (e.isIntersecting && !reloj) { reloj = setInterval(tic, 5200); }
+          else if (!e.isIntersecting && reloj) { clearInterval(reloj); reloj = null; }
+        });
+      }, { threshold: 0.2 }).observe(seccion);
+    } else {
+      reloj = setInterval(tic, 5200);
+    }
+  }
+
+  /* ---------- destellos de la portada ---------- */
+
+  function prepararDestellos() {
+    var caja = document.getElementById('destellos');
+    if (!caja || menosMovimiento.matches) return;
+
+    var cuantos = window.matchMedia('(max-width: 700px)').matches ? 9 : 16;
+    var trozos = [];
+    for (var i = 0; i < cuantos; i++) {
+      trozos.push(
+        '<span class="destello" style="' +
+        'left:'   + (Math.random() * 100).toFixed(2) + '%;' +
+        'bottom:' + (Math.random() * 52).toFixed(2) + '%;' +
+        '--d:'      + (2.5 + Math.random() * 4).toFixed(1) + 'px;' +
+        '--dur:'    + (12 + Math.random() * 13).toFixed(1) + 's;' +
+        '--espera:' + (Math.random() * 16).toFixed(1) + 's;' +
+        '--deriva:' + (Math.random() * 70 - 35).toFixed(0) + 'px"></span>'
+      );
+    }
+    caja.innerHTML = trozos.join('');
+  }
+
+  /* ---------- títulos palabra por palabra ---------- */
+
+  function prepararPalabras() {
+    var titulos = document.querySelectorAll('[data-palabras]');
+    for (var i = 0; i < titulos.length; i++) {
+      var el = titulos[i];
+      var texto = (el.textContent || '').trim();
+      if (!texto) continue;
+      var palabras = texto.split(/\s+/);
+      var html = '';
+      for (var j = 0; j < palabras.length; j++) {
+        html += '<span class="palabra" style="--i:' + j + '"><span>' + escapar(palabras[j]) + '</span></span>';
+        if (j < palabras.length - 1) html += ' ';
+      }
+      el.innerHTML = html;
+    }
+
+    /* las filas de la tarjeta de datos entran una detrás de otra */
+    var grupos = document.querySelectorAll('.escalonado');
+    for (var g = 0; g < grupos.length; g++) {
+      var hijos = grupos[g].children;
+      for (var h = 0; h < hijos.length; h++) hijos[h].style.setProperty('--j', h);
+    }
+  }
+
+  /* ---------- barra de progreso y parallax ---------- */
+
+  function prepararScroll() {
+    var barra = document.getElementById('progresoLectura');
+    var medio = document.querySelector('.portada__medio');
+    var pendiente = false;
+
+    function pintar() {
+      pendiente = false;
+      var y = window.scrollY || document.documentElement.scrollTop;
+      var alto = document.documentElement.scrollHeight - window.innerHeight;
+      if (barra) barra.style.setProperty('--avance', alto > 0 ? Math.min(1, y / alto).toFixed(4) : '0');
+      if (medio && !menosMovimiento.matches && y < window.innerHeight * 1.3) {
+        medio.style.setProperty('--parallax', (y * 0.16).toFixed(1) + 'px');
+      }
+    }
+
+    window.addEventListener('scroll', function () {
+      if (!pendiente) { pendiente = true; requestAnimationFrame(pintar); }
+    }, { passive: true });
+    pintar();
   }
 
   /* ---------- contador de personas ---------- */
@@ -445,6 +594,9 @@
   prepararCopiado();
   pintarRedes();
   pintarMuro();
+  prepararPalabras();     /* después de pintar: parte del texto viene de config */
+  prepararDestellos();
+  prepararScroll();
   prepararCabecera();
   prepararRevelado();
   prepararArranqueContador();

@@ -64,20 +64,29 @@ window.CONFIG = {
   /* Para poner publicaciones reales de Instagram:         */
   /*   1. Guarda la foto o el video en assets/img/galeria/ */
   /*   2. Copia el enlace del post en "enlace"             */
+  /* --- Muro de Instagram -------------------------------- */
+  /* Cada tarjeta es el embed oficial de la publicación: se ve
+     la foto o el video de verdad, con su texto y sus "me gusta".
+     Para agregar una nueva: abre la publicación en Instagram,
+     copia el enlace de la barra del navegador y pégalo aquí
+     arriba de la lista. Sirve igual para fotos y para reels.
+     Si la publicación se borra en Instagram, desaparece de aquí. */
   muro: {
     titulo: 'Lo último de nuestra comunidad',
-    bajada: 'Momentos de los cultos, bautismos y actividades del barrio.',
+    bajada: 'Las publicaciones de @jovenes_restauracion_, tal como están en Instagram.',
     enlaceRed: 'https://www.instagram.com/jovenes_restauracion_',
     etiquetaRed: 'Síguenos en Instagram',
     publicaciones: [
-      { medio: 'assets/img/galeria/1.jpg', texto: 'Bautismos al aire libre', fecha: 'Nuestra comunidad', enlace: '' },
-      { medio: 'assets/img/galeria/2.jpg', texto: 'Celebrando juntos en el templo', fecha: 'Nuestra comunidad', enlace: '' },
-      { medio: 'assets/img/galeria/3.jpg', texto: 'Los jóvenes de la congregación', fecha: 'Nuestra comunidad', enlace: '' },
-      { medio: 'assets/img/galeria/4.jpg', texto: 'Actos y desfiles del barrio', fecha: 'Nuestra comunidad', enlace: '' },
-      { medio: 'assets/img/galeria/5.jpg', texto: 'Sirviendo en la cocina', fecha: 'Nuestra comunidad', enlace: '' },
-      { medio: 'assets/img/galeria/6.jpg', texto: 'Toda la congregación reunida', fecha: 'Nuestra comunidad', enlace: '' },
-      { medio: 'assets/img/galeria/7.jpg', texto: 'El coro cantando en la calle', fecha: 'Nuestra comunidad', enlace: '' },
-      { medio: 'assets/img/galeria/8.jpg', texto: 'Culto de la semana', fecha: 'Nuestra comunidad', enlace: '' }
+      { instagram: 'https://www.instagram.com/reel/DgJZB5XKSEY/' },
+      { instagram: 'https://www.instagram.com/reel/De98mjcKqJI/' },
+      { instagram: 'https://www.instagram.com/p/Defu5XglugO/'    },
+      { instagram: 'https://www.instagram.com/p/DefgeMUluF8/'    },
+      { instagram: 'https://www.instagram.com/p/DefWQhZFrib/'    },
+      { instagram: 'https://www.instagram.com/p/Dd69cr2lgvY/'    },
+      { instagram: 'https://www.instagram.com/reel/DcMk0Q7KK2I/' },
+      { instagram: 'https://www.instagram.com/p/DcG9t9_FkL_/'    },
+      { instagram: 'https://www.instagram.com/p/DbTuqwZlkjs/'    },
+      { instagram: 'https://www.instagram.com/reel/DYvqasWqCR-/' }
     ]
   },
 
