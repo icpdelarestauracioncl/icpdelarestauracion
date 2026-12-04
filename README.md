@@ -3,12 +3,14 @@
 Sitio estático (HTML, CSS y JavaScript, sin compilación) con:
 
 - **Portada** con el emblema, la foto de la comunidad y un **rotador de salmos** que va cambiando solo.
-- **Contador público de PERSONAS que han aportado** (nunca el monto en dinero), con olas animadas y barra de meta opcional.
+- **Contador público de PERSONAS que han donado** (nunca el monto en dinero), con olas animadas, una fila de puntos de oro (uno por persona) y barra de meta opcional.
 - **Muro de la comunidad**: tarjetas con fotos o videos que se desplazan solas, estilo Instagram.
 - **Menú de celular**: bajo 960px los enlaces se guardan en un panel que abre el botón de tres rayas.
-- **Datos de transferencia plegados**: se abren al tocar el botón, y solos cuando alguien llega desde «Aportar por transferencia».
+- **Datos de transferencia plegados**: se abren al tocar el botón, y solos cuando alguien llega desde «Donar por transferencia».
 - **Datos de transferencia** con botón de copiar en cada campo y un "Copiar todos los datos".
-- **Panel de administración** (`admin.html`) para registrar aportes, corregir montos y fijar la meta.
+- **Invitación a donar** con un versículo, encima de la tarjeta de datos.
+- **Mapa de Google** con la dirección de la iglesia; al tocarlo abre Google Maps.
+- **Panel de administración** (`admin.html`) para registrar donaciones, corregir montos y fijar la meta.
 - **Redes sociales** de la iglesia.
 
 ---
@@ -50,9 +52,9 @@ datos, el pie, el panel y el ícono de la pestaña.
 
 | Dato | ¿Se ve en la portada? |
 |------|----------------------|
-| Personas que han aportado | **Sí**, es el número grande |
+| Personas que han donado | **Sí**, es el número grande |
 | Monto en pesos recaudado | **No**, solo en el panel de administración |
-| Detalle de cada aporte | **No**, solo en el panel |
+| Detalle de cada donación | **No**, solo en el panel |
 
 El panel registra las dos cosas, pero el sitio público únicamente
 publica cuántas personas han dado su ofrenda.
@@ -123,7 +125,7 @@ supabase: {
 > La que **nunca** se publica es la **secret key** (`sb_secret_...`).
 
 Listo. Desde ahora el contador es compartido y se actualiza en vivo
-en todos los dispositivos apenas se registra un aporte.
+en todos los dispositivos apenas se registra una donación.
 
 ---
 
@@ -213,7 +215,7 @@ activo → Run workflow**.
 Entra a `https://tu-dominio.cl/admin.html` con el correo y la contraseña
 del administrador.
 
-- **Registrar movimiento:** indica cuántas **personas** aportaron (con los
+- **Registrar movimiento:** indica cuántas **personas** donaron (con los
   botones `−` y `+`, o escribiendo el número). El **monto es opcional** y
   solo sirve para el control interno. Agrega un detalle y la fecha.
 - **Corregir un error:** registra un número **negativo** de personas (por
@@ -293,6 +295,8 @@ Todo lo editable está en `assets/js/config.js`:
 | Nombre, lema, versículo | `iglesia` |
 | RUT, banco, cuenta, correo | `transferencia` |
 | Título y texto del contador | `campania` |
+| Mensaje que invita a donar y su versículo | `invitacion` |
+| Dirección del mapa (calle, comuna, nota) | `lugar` |
 | Redes sociales (deja `url: ''` para ocultar una) | `redes` |
 | Conexión a Supabase | `supabase` |
 

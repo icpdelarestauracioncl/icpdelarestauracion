@@ -58,12 +58,22 @@ window.CONFIG = {
   /* nunca el monto en dinero. El monto queda solo en el   */
   /* panel de administración, para el control interno.     */
   campania: {
-    titulo: 'Personas que ya han aportado',
+    titulo: 'Personas que ya han donado',
     descripcion: 'Cada hermano y cada hermana que ha dado su ofrenda suma aquí. Gracias por sostener esta obra.',
     palabraSingular: 'persona',
     palabraPlural: 'personas',
     meta: 0,                    // 0 = sin meta. Si pones un número, se muestra
     mostrarMeta: false          // la barra de avance (en personas, no en pesos)
+  },
+
+  /* --- Invitación a donar ------------------------------- */
+  /* El mensaje que aparece en la sección de transferencia. */
+  /* Deja 'versiculo' vacío ('') si no quieres la cita.     */
+  invitacion: {
+    titulo: 'Tu ofrenda sostiene la casa',
+    texto: 'Con lo que das se sostienen los cultos, la ayuda a las familias del barrio y el lugar donde nos reunimos cada semana. No hay ofrenda pequeña: lo que puedas dar, dado de corazón, basta.',
+    versiculo: 'Cada uno dé como propuso en su corazón: no con tristeza, ni por necesidad, porque Dios ama al dador alegre.',
+    referencia: '2 Corintios 9:7'
   },
 
   /* --- Muro de publicaciones (estilo Instagram) -------- */
@@ -129,6 +139,17 @@ window.CONFIG = {
     { nombre: 'TikTok',    url: 'https://www.tiktok.com/@jvenes.icp.de.la',        icono: 'tiktok'    },
     { nombre: 'WhatsApp',  url: '',                                                icono: 'whatsapp'  }
   ],
+
+  /* --- Dónde estamos ------------------------------------ */
+  /* La dirección se muestra en pantalla y, al tocar el     */
+  /* mapa, se abre Google Maps con ella. Si cambias la      */
+  /* dirección, no hay nada más que tocar.                 */
+  lugar: {
+    titulo: 'Te esperamos en la casa',
+    direccion: 'Ismael Tocornal 8224',
+    comuna: 'San Ramón, Santiago',
+    nota: 'Las puertas están abiertas para ti y para tu familia.'
+  },
 
   /* --- Supabase ----------------------------------------- */
   /* Proyecto: restauracion (organización Iglesia de la    */

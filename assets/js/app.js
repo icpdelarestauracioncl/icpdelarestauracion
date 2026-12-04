@@ -14,13 +14,6 @@
 
   var numero = new Intl.NumberFormat('es-CL', { maximumFractionDigits: 0 });
 
-  function fechaLegible(valor) {
-    if (!valor) return '';
-    var d = new Date(valor);
-    if (isNaN(d)) return '';
-    return d.toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' });
-  }
-
   function escapar(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -62,6 +55,78 @@
     });
 
     if (i.nombre) document.title = i.nombre;
+
+    pintarInvitacion();
+    pintarLugar();
+  }
+
+  /* ---------- invitación a donar ---------- */
+
+  function pintarInvitacion() {
+    var v = C.invitacion || {};
+    var caja = document.getElementById('invita');
+    if (!caja) return;
+
+    if (!v.titulo && !v.texto) { caja.hidden = true; return; }
+
+    var t = document.getElementById('invitaTitulo');
+    if (t) t.textContent = v.titulo || '';
+    var x = document.getElementById('invitaTexto');
+    if (x) x.textContent = v.texto || '';
+
+    var cita = document.getElementById('invitaCita');
+    if (cita) {
+      if (v.versiculo) {
+        document.getElementById('invitaVersiculo').textContent = '«' + v.versiculo + '»';
+        document.getElementById('invitaRef').textContent = v.referencia || '';
+        cita.hidden = false;
+      } else {
+        cita.hidden = true;
+      }
+    }
+  }
+
+  /* ---------- dónde estamos ----------
+     El mapa se arma con la dirección de config.js: el iframe la
+     muestra y la capa de encima abre Google Maps en ella. Si no hay
+     dirección, la sección entera se esconde. */
+
+  function pintarLugar() {
+    var l = C.lugar || {};
+    var seccion = document.getElementById('lugar');
+    if (!seccion) return;
+
+    if (!l.direccion) { seccion.hidden = true; return; }
+
+    var titulo = document.getElementById('lugarTitulo');
+    if (titulo && l.titulo) titulo.textContent = l.titulo;
+
+    var completa = [l.direccion, l.comuna, 'Chile'].filter(Boolean).join(', ');
+    var visible = [l.direccion, l.comuna].filter(Boolean).join(' · ');
+
+    var dir = document.getElementById('lugarDireccion');
+    if (dir) {
+      dir.textContent = visible;
+      if (l.nota) {
+        var nota = document.createElement('span');
+        nota.className = 'lugar__nota';
+        nota.textContent = l.nota;
+        dir.after(nota);
+      }
+    }
+
+    var marco = document.getElementById('lugarMarco');
+    if (marco) {
+      marco.src = 'https://www.google.com/maps?q=' + encodeURIComponent(completa) +
+                  '&z=16&hl=es&output=embed';
+      marco.title = 'Mapa de ' + visible;
+    }
+
+    var enlace = document.getElementById('lugarEnlace');
+    if (enlace) {
+      enlace.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(completa);
+      enlace.setAttribute('aria-label', 'Abrir ' + visible + ' en Google Maps');
+    }
   }
 
   /* ---------- salmos rotativos ----------
@@ -655,27 +720,41 @@
     requestAnimationFrame(paso);
   }
 
-  function pintarRetratos(cantidad) {
-    var lista = document.getElementById('retratos');
+  /* Un punto de oro por cada persona que donó. Antes aquí iban
+     fotos sacadas de las publicaciones, que no eran de quienes
+     donaron; un punto no afirma nada que no sea cierto. */
+  var TOPE_MARCAS = 12;
+
+  function pintarMarcas(cantidad) {
+    var lista = document.getElementById('marcas');
+    var nota = document.getElementById('marcasNota');
     if (!lista) return;
-    var fotos = ((C.muro && C.muro.publicaciones) || [])
-      .filter(function (p) { return p.medio && !/\.(mp4|webm|mov)$/i.test(p.medio); })
-      .slice(0, 4);
 
-    if (!cantidad || !fotos.length) { lista.innerHTML = ''; return; }
+    if (!cantidad) {
+      lista.innerHTML = '';
+      if (nota) nota.hidden = true;
+      return;
+    }
 
-    var html = fotos.map(function (f) {
-      return '<li><img class="retrato" src="' + escapar(f.medio) + '" alt="" loading="lazy"></li>';
-    }).join('');
-
-    var resto = cantidad - fotos.length;
-    if (resto > 0) html += '<li class="retrato retrato--mas">+' + numero.format(resto) + '</li>';
+    var puntos = Math.min(cantidad, TOPE_MARCAS);
+    var html = '';
+    for (var i = 0; i < puntos; i++) html += '<li class="marca"></li>';
+    if (cantidad > TOPE_MARCAS) {
+      html += '<li class="marca marca--mas">+' + numero.format(cantidad - TOPE_MARCAS) + '</li>';
+    }
     lista.innerHTML = html;
 
-    /* llegan de a una, con 75ms entre cada una */
+    /* llegan de a uno, con 55ms entre cada uno */
     Array.prototype.forEach.call(lista.children, function (li, n) {
       li.style.setProperty('--j', n);
     });
+
+    if (nota) {
+      nota.textContent = cantidad === 1
+        ? 'Un punto, una persona'
+        : 'Cada punto es una persona que ya donó';
+      nota.hidden = false;
+    }
   }
 
   var personasVistas = null;
@@ -685,7 +764,7 @@
     var personas = r.personas;
 
     /* Si el número sube con la página ya abierta, es que alguien acaba
-       de aportar: un aro de oro lo cuenta. La primera carga no cuenta,
+       de donar: un aro de oro lo cuenta. La primera carga no cuenta,
        claro, que ahí sube desde cero. */
     if (cifra && personasVistas !== null && personas > personasVistas) {
       cifra.dataset.nueva = 'false';
@@ -703,7 +782,7 @@
         : (k.palabraPlural || 'personas');
     }
 
-    pintarRetratos(personas);
+    pintarMarcas(personas);
 
     var bloque = document.getElementById('bloqueProgreso');
     if (bloque) {
@@ -719,11 +798,6 @@
       }
     }
 
-    var ult = document.getElementById('ultimaActualizacion');
-    if (ult) ult.textContent = r.actualizado ? 'Última actualización: ' + fechaLegible(r.actualizado) : '';
-
-    var cant = document.getElementById('totalAportes');
-    if (cant) cant.textContent = r.cantidad ? r.cantidad + (r.cantidad === 1 ? ' aporte registrado' : ' aportes registrados') : '';
   }
 
   function cargarContador() {
@@ -731,8 +805,8 @@
     window.Datos.obtenerResumen().then(pintarResumen).catch(function (e) {
       console.error(e);
       if (cifra) { cifra.dataset.cargando = 'false'; cifra.textContent = '0'; }
-      var estado = document.getElementById('estadoVivo');
-      if (estado) { estado.textContent = 'No se pudo cargar el contador'; estado.classList.remove('punto-vivo'); }
+      var nota = document.getElementById('marcasNota');
+      if (nota) { nota.textContent = 'No se pudo cargar el contador'; nota.hidden = false; }
     });
   }
 
@@ -854,17 +928,17 @@
       poner(caja.dataset.abierto !== 'true');
     });
 
-    /* Quien llega aquí desde «Aportar por transferencia» viene a buscar
+    /* Quien llega aquí desde «Donar por transferencia» viene a buscar
        los datos: se los abrimos sin que tenga que tocar nada más. */
-    function siVieneAAportar() {
-      if (location.hash === '#aportar') poner(true);
+    function siVieneADonar() {
+      if (location.hash === '#donar') poner(true);
     }
     document.addEventListener('click', function (e) {
-      var a = e.target.closest('a[href="#aportar"]');
+      var a = e.target.closest('a[href="#donar"]');
       if (a) poner(true);
     });
-    window.addEventListener('hashchange', siVieneAAportar);
-    siVieneAAportar();
+    window.addEventListener('hashchange', siVieneADonar);
+    siVieneADonar();
   }
 
   /* ---------- el brillo del arco, una sola vez ---------- */
