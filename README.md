@@ -11,7 +11,7 @@ Sitio estático (HTML, CSS y JavaScript, sin compilación) con:
 - **Invitación a donar** con un versículo, encima de la tarjeta de datos.
 - **Mapa de Google pequeño en el pie**, con la dirección; al tocarlo abre Google Maps.
 - **Filetes de oro** en los cambios de sección, para que el corte entre una y otra no quede vacío.
-- **Panel de administración** (`admin.html`) para registrar donaciones, corregir montos y fijar la meta.
+- **Panel de administración** (`admin.html`) para registrar donaciones, corregir montos y fijar la meta. Se instala en el celular como aplicación.
 - **Redes sociales** de la iglesia.
 
 ---
@@ -226,6 +226,22 @@ del administrador.
 
 El número de la portada es siempre la suma de la columna "Personas" del
 historial, así que siempre cuadra.
+
+### Instalarlo como aplicación en el celular
+
+El panel trae su propio `admin.webmanifest`, así que se puede dejar en la
+pantalla de inicio y abrirse sin barra de direcciones, con su icono:
+
+- **Android (Chrome):** menú de tres puntos → *Instalar aplicación*.
+- **iPhone (Safari):** botón de compartir → *Agregar a pantalla de inicio*.
+
+Instalado se ve como cualquier otra app del teléfono. El zoom está
+apagado a propósito para que no se descuadre al escribir; en Safari de
+iPhone, Apple ignora esa orden mientras se use dentro del navegador, pero
+sí la respeta una vez instalado.
+
+En pantallas chicas el historial deja de ser una tabla y cada movimiento
+se vuelve una ficha, para no tener que arrastrar de lado.
 
 ---
 

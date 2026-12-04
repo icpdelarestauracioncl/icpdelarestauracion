@@ -47,6 +47,45 @@
     el.textContent = mensaje || '';
   }
 
+  /* ---------- hoja de confirmación ----------
+     Devuelve una promesa que se resuelve con true o false, igual que
+     el window.confirm del navegador, pero sin sacarte de la app. */
+
+  var hoja = $('#hoja');
+  var resolverHoja = null;
+
+  function confirmar(titulo, texto, textoSi) {
+    $('#hojaTitulo').textContent = titulo;
+    $('#hojaTexto').textContent = texto;
+    $('#hojaSi').textContent = textoSi || 'Eliminar';
+
+    var antes = document.activeElement;
+    hoja.hidden = false;
+    hoja.dataset.abriendo = 'true';
+    $('#hojaSi').focus();
+
+    return new Promise(function (listo) {
+      resolverHoja = function (respuesta) {
+        resolverHoja = null;
+        hoja.hidden = true;
+        hoja.dataset.abriendo = 'false';
+        if (antes && antes.focus) antes.focus();
+        listo(respuesta);
+      };
+    });
+  }
+
+  function prepararHoja() {
+    $('#hojaSi').addEventListener('click', function () { if (resolverHoja) resolverHoja(true); });
+    hoja.addEventListener('click', function (e) {
+      if (e.target.closest('[data-cerrar-hoja]') && resolverHoja) resolverHoja(false);
+    });
+    /* Escape cierra, como cualquier diálogo */
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && resolverHoja) resolverHoja(false);
+    });
+  }
+
   function textoDeError(e) {
     var m = (e && e.message) || '';
     if (/Invalid login credentials/i.test(m)) return 'Correo o contraseña incorrectos.';
@@ -138,8 +177,13 @@
       return '<tr' + (nueva ? ' data-nueva="true"' : '') + '>' +
         '<td class="col-fecha">' + fechaCorta(m.fecha) + '</td>' +
         '<td class="col-detalle">' + detalle + '</td>' +
-        '<td class="col-monto' + (personas < 0 ? ' negativo' : '') + '">' + (personas > 0 ? '+' : '') + miles.format(personas) + '</td>' +
-        '<td class="col-monto' + (monto < 0 ? ' negativo' : '') + '">' + (monto ? enPesos(monto) : '—') + '</td>' +
+        /* data-etiqueta es lo que el CSS escribe delante del dato
+           cuando la fila se convierte en ficha, ya que ahí no hay
+           encabezado de columna que mirar. */
+        '<td class="col-monto col-personas' + (personas < 0 ? ' negativo' : '') + '" data-etiqueta="Personas">' +
+          (personas > 0 ? '+' : '') + miles.format(personas) + '</td>' +
+        '<td class="col-monto col-dinero' + (monto < 0 ? ' negativo' : '') + '" data-etiqueta="Monto">' +
+          (monto ? enPesos(monto) : '—') + '</td>' +
         '<td class="col-acciones"><button class="borrar" type="button" data-borrar="' + escapar(String(m.id)) + '">Eliminar</button></td>' +
         '</tr>';
     }).join('');
@@ -283,14 +327,21 @@
     $('#cuerpoTabla').addEventListener('click', function (e) {
       var b = e.target.closest('[data-borrar]');
       if (!b) return;
-      if (!window.confirm('¿Eliminar este movimiento del contador? No se puede deshacer.')) return;
-      b.disabled = true;
-      D.eliminarMovimiento(b.dataset.borrar).then(function () {
-        mostrarAviso('Movimiento eliminado');
-        return refrescar();
-      }).catch(function (err) {
-        b.disabled = false;
-        mostrarAviso(textoDeError(err), 'error');
+      var id = b.dataset.borrar;
+      confirmar(
+        '¿Eliminar este movimiento?',
+        'Se descuenta del contador que se ve en la portada. No se puede deshacer.',
+        'Eliminar'
+      ).then(function (si) {
+        if (!si) return;
+        b.disabled = true;
+        return D.eliminarMovimiento(id).then(function () {
+          mostrarAviso('Movimiento eliminado');
+          return refrescar();
+        }).catch(function (err) {
+          b.disabled = false;
+          mostrarAviso(textoDeError(err), 'error');
+        });
       });
     });
   }
@@ -299,6 +350,7 @@
 
   prepararAcceso();
   prepararFormularios();
+  prepararHoja();
 
   if (!D.enLaNube) {
     /* Sin Supabase no hay cuentas que validar: se entra directo

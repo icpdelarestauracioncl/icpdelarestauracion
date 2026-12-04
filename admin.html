@@ -1,12 +1,25 @@
 <!DOCTYPE html>
-<html lang="es-CL">
+<html lang="es-CL" class="panel-raiz">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- maximum-scale y user-scalable apagan el zoom a dos dedos y el de
+     doble toque; viewport-fit=cover deja que el fondo llegue hasta el
+     borde en los celulares con muesca. -->
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Administración · Iglesia de la Restauración</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#1a1d3d">
+<meta name="color-scheme" content="light">
 <link rel="icon" href="assets/img/logo.png">
+
+<!-- Se instala en el celular como una aplicación: sin barra de
+     direcciones, con su propio icono y su pantalla de arranque. -->
+<link rel="manifest" href="admin.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Panel ICP">
+<link rel="apple-touch-icon" href="assets/img/app-192.png">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,11 +39,13 @@
     <form class="acceso__form" id="formAcceso" autocomplete="on">
       <div class="campo">
         <label for="email">Correo</label>
-        <input type="email" id="email" name="email" required autocomplete="username" inputmode="email" placeholder="correo@iglesia.cl">
+        <input type="email" id="email" name="email" required autocomplete="username" inputmode="email"
+               autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="correo@iglesia.cl">
       </div>
       <div class="campo">
         <label for="clave">Contraseña</label>
-        <input type="password" id="clave" name="clave" required autocomplete="current-password" placeholder="••••••••">
+        <input type="password" id="clave" name="clave" required autocomplete="current-password"
+               enterkeyhint="go" placeholder="••••••••">
       </div>
       <p class="error-form" id="errorAcceso"></p>
       <button class="boton boton--solido boton--bloque" type="submit" id="botonEntrar">Entrar</button>
@@ -44,14 +59,22 @@
 
   <header class="barra">
     <div class="barra__fila">
-      <img src="assets/img/logo.png" alt="" width="36" height="36">
-      <div>
-        <div class="barra__titulo">Panel de administración</div>
+      <img class="barra__logo" src="assets/img/logo.png" alt="" width="36" height="36">
+      <div class="barra__texto">
+        <div class="barra__titulo">Administración</div>
         <div class="barra__sub" id="barraUsuario">Contador de la iglesia</div>
       </div>
+      <!-- Bajo 560px se quedan solo los iconos: el texto no cabía y la
+           barra se partía en tres líneas. -->
       <div class="barra__acciones">
-        <a class="boton boton--fantasma" href="index.html" target="_blank" rel="noopener">Ver el sitio</a>
-        <button class="boton boton--fantasma" type="button" id="botonSalir">Salir</button>
+        <a class="icono-boton" href="index.html" target="_blank" rel="noopener" title="Ver el sitio">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          <span class="icono-boton__texto">Ver el sitio</span>
+        </a>
+        <button class="icono-boton" type="button" id="botonSalir" title="Salir">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span class="icono-boton__texto">Salir</span>
+        </button>
       </div>
     </div>
   </header>
@@ -95,7 +118,7 @@
           <div class="atajos" id="atajosMonto"></div>
           <div class="campo">
             <label for="detalle">Detalle (opcional)</label>
-            <input type="text" id="detalle" name="detalle" maxlength="120" placeholder="Ofrenda del domingo" autocomplete="off">
+            <input type="text" id="detalle" name="detalle" maxlength="120" enterkeyhint="done" placeholder="Ofrenda del domingo" autocomplete="off">
           </div>
           <div class="campo">
             <label for="fecha">Fecha</label>
@@ -140,6 +163,22 @@
 
     </div>
   </main>
+</div>
+
+<!-- Confirmar al eliminar. Antes era el window.confirm del navegador,
+     que en el celular se ve como una alerta del sistema y rompe del
+     todo la sensación de aplicación. -->
+<div class="hoja" id="hoja" hidden>
+  <div class="hoja__fondo" data-cerrar-hoja></div>
+  <div class="hoja__panel" role="dialog" aria-modal="true" aria-labelledby="hojaTitulo" aria-describedby="hojaTexto">
+    <div class="hoja__asa" aria-hidden="true"></div>
+    <h2 class="hoja__titulo" id="hojaTitulo">¿Eliminar este movimiento?</h2>
+    <p class="hoja__texto" id="hojaTexto">Se descuenta del contador que se ve en la portada. No se puede deshacer.</p>
+    <div class="hoja__botones">
+      <button class="boton boton--peligro boton--bloque" type="button" id="hojaSi">Eliminar</button>
+      <button class="boton boton--linea boton--bloque" type="button" data-cerrar-hoja>Cancelar</button>
+    </div>
+  </div>
 </div>
 
 <div class="aviso" id="aviso" role="status" aria-live="polite">
