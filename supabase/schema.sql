@@ -36,7 +36,8 @@ create table if not exists public.ajustes (
 );
 
 insert into public.ajustes (clave, valor)
-values ('meta', '0'::jsonb)
+values ('meta', '0'::jsonb),
+       ('nota', '"Se actualiza todos los días a las 9 de la mañana."'::jsonb)
 on conflict (clave) do nothing;
 
 -- ---------- 3. Seguridad a nivel de fila ----------

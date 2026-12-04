@@ -221,8 +221,14 @@ del administrador.
   solo sirve para el control interno. Agrega un detalle y la fecha.
 - **Corregir un error:** registra un número **negativo** de personas (por
   ejemplo `-2`), o elimina el movimiento desde el historial.
-- **Meta de la campaña:** si pones un número mayor a 0, la portada muestra
-  la barra de avance **en personas**. Con 0, solo se ve el total.
+- **Meta de personas:** si pones un número mayor a 0, la portada dice
+  **cuántas faltan** («Faltan 59.995 personas para llegar a 60.000») y
+  muestra la barra de avance, siempre **en personas**, nunca en pesos.
+  Con 0 no se muestra nada de esto. Mientras escribes la meta, el panel
+  te enseña la frase exacta que va a salir en la portada.
+- **Aviso bajo el contador:** el texto que se lee debajo del número, por
+  ejemplo «Se actualiza todos los días a las 9 de la mañana». Déjalo
+  vacío y no aparece. Se guarda junto con la meta.
 
 El número de la portada es siempre la suma de la columna "Personas" del
 historial, así que siempre cuadra.

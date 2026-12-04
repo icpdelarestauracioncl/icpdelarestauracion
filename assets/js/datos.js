@@ -100,12 +100,20 @@ window.Datos = (function () {
         return (!acc || String(t) > String(acc)) ? t : acc;
       }, null);
       var metaCfg = (window.CONFIG && window.CONFIG.campania) || {};
+      var meta = ajustes.meta != null ? Number(ajustes.meta) : Number(metaCfg.meta || 0);
       return {
         personas: personas,
         total: total,
         cantidad: movs.length,
         actualizado: ultima,
-        meta: ajustes.meta != null ? Number(ajustes.meta) : Number(metaCfg.meta || 0),
+        meta: meta,
+        /* Cuántas faltan para la meta. Nunca negativo: si ya se pasó,
+           es 0 y la portada dice que la meta está alcanzada. */
+        faltan: meta > 0 ? Math.max(0, meta - personas) : 0,
+        /* El aviso de la portada («se actualiza todos los días a las
+           9 de la mañana»). Se escribe desde el panel; config.js solo
+           da el texto de partida. */
+        nota: ajustes.nota != null ? String(ajustes.nota) : String(metaCfg.nota || ''),
         movimientos: movs
       };
     });
@@ -173,6 +181,23 @@ window.Datos = (function () {
     });
   }
 
+  function fijarNota(texto) {
+    var valor = String(texto == null ? '' : texto).trim().slice(0, 240);
+    if (!hayNube) {
+      var a = leerLocal(CLAVE_AJUS, {});
+      a.nota = valor;
+      guardarLocal(CLAVE_AJUS, a);
+      return Promise.resolve(valor);
+    }
+    return obtenerCliente().then(function (sb) {
+      return sb.from('ajustes')
+        .upsert({ clave: 'nota', valor: valor, actualizado_en: new Date().toISOString() }, { onConflict: 'clave' });
+    }).then(function (r) {
+      if (r.error) throw r.error;
+      return valor;
+    });
+  }
+
   /* ---------- tiempo real ---------- */
 
   function suscribir(alCambiar) {
@@ -227,6 +252,7 @@ window.Datos = (function () {
     agregarMovimiento: agregarMovimiento,
     eliminarMovimiento: eliminarMovimiento,
     fijarMeta: fijarMeta,
+    fijarNota: fijarNota,
     suscribir: suscribir,
     entrar: entrar,
     salir: salir,

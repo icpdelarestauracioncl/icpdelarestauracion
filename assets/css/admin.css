@@ -103,6 +103,20 @@ body.panel button[type='submit'] { min-block-size: 46px; }
 }
 .campo__ayuda { font-size: var(--t-xs); color: var(--tinta-suave); }
 
+.campo textarea { resize: vertical; min-block-size: 4.2rem; line-height: 1.45; }
+
+/* Lo que va a decir la portada, escrito mientras se teclea la meta. */
+.vista-previa {
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--radio-sm);
+  background: var(--crema);
+  border: 1px dashed oklch(63% 0.117 79 / 0.45);
+  font-size: var(--t-sm);
+  line-height: 1.45;
+  color: var(--azul-prof);
+}
+.vista-previa[hidden] { display: none; }
+
 .error-form {
   font-size: var(--t-sm);
   color: oklch(48% 0.17 25);

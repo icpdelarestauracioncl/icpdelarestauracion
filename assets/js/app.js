@@ -747,8 +747,33 @@
         document.getElementById('progresoPct').textContent = pct + '% de la meta';
         document.getElementById('progresoMeta').textContent = numero.format(r.meta) + ' ' + (k.palabraPlural || 'personas');
         bloque.querySelector('[role="progressbar"]').setAttribute('aria-valuenow', String(pct));
+
+        /* Lo primero que se lee no es el porcentaje sino cuántas
+           faltan: es la cifra que mueve a alguien a donar. */
+        var faltan = document.getElementById('progresoFaltan');
+        if (faltan) {
+          var n = Math.max(0, r.meta - personas);
+          faltan.textContent = n === 0
+            ? '¡Meta alcanzada! Gracias a cada persona que dio su ofrenda.'
+            : 'Faltan ' + numero.format(n) + ' ' +
+              (n === 1 ? (k.palabraSingular || 'persona') : (k.palabraPlural || 'personas')) +
+              ' para llegar a ' + numero.format(r.meta) + '.';
+          faltan.dataset.lograda = n === 0 ? 'true' : 'false';
+        }
       } else {
         bloque.hidden = true;
+      }
+    }
+
+    /* El aviso de cada cuánto se actualiza. Se escribe en el panel. */
+    var nota = document.getElementById('notaDia');
+    if (nota) {
+      var texto = (r.nota || '').trim();
+      if (texto) {
+        document.getElementById('notaDiaTexto').textContent = texto;
+        nota.hidden = false;
+      } else {
+        nota.hidden = true;
       }
     }
 

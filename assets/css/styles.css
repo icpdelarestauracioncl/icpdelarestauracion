@@ -459,6 +459,20 @@ a { color: inherit; }
   max-inline-size: 580px;
   margin: clamp(1.8rem, 4vw, 2.6rem) auto 0;
 }
+/* Lo primero que se lee del bloque: cuántas faltan. El porcentaje
+   va después y más chico, que es el dato que menos mueve a nadie. */
+.progreso__faltan {
+  text-align: center;
+  font-family: var(--display);
+  font-size: clamp(1.05rem, 0.9rem + 0.9vw, 1.45rem);
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--crema);
+  margin-block-end: clamp(1rem, 2.4vw, 1.4rem);
+  text-wrap: balance;
+}
+.progreso__faltan[data-lograda='true'] { color: var(--oro-claro); }
+
 .progreso__pista {
   block-size: 9px;
   border-radius: 99px;
@@ -479,6 +493,19 @@ a { color: inherit; }
   letter-spacing: 0.06em;
   color: oklch(97.5% 0.011 85 / 0.6);
 }
+
+/* El aviso de cada cuánto se actualiza el número. Discreto: es una
+   aclaración, no un titular. */
+.nota-dia {
+  display: flex; align-items: center; justify-content: center; gap: 0.45rem;
+  margin-block-start: clamp(1.4rem, 3vw, 2rem);
+  font-size: var(--t-xs);
+  letter-spacing: 0.04em;
+  color: oklch(97.5% 0.011 85 / 0.52);
+  text-wrap: balance;
+}
+.nota-dia[hidden] { display: none; }
+.nota-dia svg { inline-size: 15px; block-size: 15px; flex: none; color: oklch(63% 0.117 79 / 0.85); }
 
 /* --- 7. Transferencia ------------------------------------ */
 /* arriba lleva menos aire: el arco ya hace de respiro */

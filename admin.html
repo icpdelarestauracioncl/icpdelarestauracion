@@ -49,7 +49,7 @@
       </div>
       <p class="error-form" id="errorAcceso"></p>
       <button class="boton boton--solido boton--bloque" type="submit" id="botonEntrar">Entrar</button>
-      <a class="boton boton--linea boton--bloque" href="index.html">Volver al sitio</a>
+      <a class="boton boton--linea boton--bloque" href="./">Volver al sitio</a>
     </form>
   </div>
 </section>
@@ -67,7 +67,9 @@
       <!-- Bajo 560px se quedan solo los iconos: el texto no cabía y la
            barra se partía en tres líneas. -->
       <div class="barra__acciones">
-        <a class="icono-boton" href="index.html" target="_blank" rel="noopener" title="Ver el sitio">
+        <!-- «./» y no «index.html»: así la barra del navegador muestra
+             icpdelarestauracion.cl a secas -->
+        <a class="icono-boton" href="./" target="_blank" rel="noopener" title="Ver el sitio">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
           <span class="icono-boton__texto">Ver el sitio</span>
         </a>
@@ -130,15 +132,25 @@
       </section>
 
       <section class="caja">
-        <h2 class="caja__titulo">Meta de la campaña</h2>
+        <h2 class="caja__titulo">Lo que se muestra en la portada</h2>
         <form id="formMeta">
           <div class="campo">
             <label for="meta">Meta de personas</label>
-            <input type="text" id="meta" name="meta" inputmode="numeric" placeholder="200" autocomplete="off">
-            <p class="campo__ayuda">Cuántas personas quieren alcanzar. Déjalo en 0 para ocultar la barra de avance.</p>
+            <input type="text" id="meta" name="meta" inputmode="numeric" placeholder="60.000" autocomplete="off" enterkeyhint="done">
+            <p class="campo__ayuda">Cuántas personas quieren alcanzar. La portada dirá cuántas faltan. Déjalo en 0 para no mostrar nada de esto.</p>
           </div>
+
+          <p class="vista-previa" id="vistaFaltan" hidden></p>
+
+          <div class="campo">
+            <label for="nota">Aviso bajo el contador</label>
+            <textarea id="nota" name="nota" rows="2" maxlength="240" autocomplete="off"
+                      placeholder="Se actualiza todos los días a las 9 de la mañana."></textarea>
+            <p class="campo__ayuda">Se ve debajo del número, en la portada. Déjalo vacío para que no aparezca. <span id="notaRestan"></span></p>
+          </div>
+
           <p class="error-form" id="errorMeta"></p>
-          <button class="boton boton--linea boton--bloque" type="submit">Guardar meta</button>
+          <button class="boton boton--linea boton--bloque" type="submit">Guardar lo de la portada</button>
         </form>
       </section>
 

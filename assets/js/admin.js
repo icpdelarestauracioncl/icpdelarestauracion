@@ -119,6 +119,22 @@
   /* ---------- carga ---------- */
 
   var metaActual = 0;
+  var personasActuales = 0;
+
+  /* Lo que va a decir la portada, escrito aquí mismo mientras se
+     teclea la meta: así no hay que ir al sitio a comprobarlo. */
+  function pintarVistaFaltan() {
+    var caja = $('#vistaFaltan');
+    if (!caja) return;
+    var meta = aNumero($('#meta').value);
+    if (!Number.isFinite(meta) || meta <= 0) { caja.hidden = true; return; }
+    var faltan = Math.max(0, meta - personasActuales);
+    caja.textContent = faltan === 0
+      ? 'En la portada: «¡Meta alcanzada!»'
+      : 'En la portada: «Faltan ' + miles.format(faltan) +
+        (faltan === 1 ? ' persona' : ' personas') + ' para llegar a ' + miles.format(meta) + '.»';
+    caja.hidden = false;
+  }
 
   function refrescar() {
     return D.obtenerResumen().then(function (r) {
@@ -140,6 +156,11 @@
         campoMeta.value = metaActual ? miles.format(metaActual) : '';
       }
 
+      var campoNota = $('#nota');
+      if (document.activeElement !== campoNota) campoNota.value = r.nota || '';
+
+      personasActuales = r.personas;
+      pintarVistaFaltan();
       pintarTabla(r.movimientos || []);
     }).catch(function (e) {
       mostrarAviso(textoDeError(e), 'error');
@@ -305,7 +326,18 @@
       });
     });
 
-    /* meta */
+    /* la vista previa sigue a lo que se escribe */
+    $('#meta').addEventListener('input', pintarVistaFaltan);
+
+    var campoNota = $('#nota');
+    function contarNota() {
+      $('#notaRestan').textContent = campoNota.value.length
+        ? 'Quedan ' + (240 - campoNota.value.length) + ' caracteres.'
+        : '';
+    }
+    campoNota.addEventListener('input', contarNota);
+
+    /* meta y aviso, en un solo guardado */
     $('#formMeta').addEventListener('submit', function (e) {
       e.preventDefault();
       mostrarError($('#errorMeta'), '');
@@ -315,11 +347,18 @@
         mostrarError($('#errorMeta'), 'La meta no puede ser negativa.');
         return;
       }
-      D.fijarMeta(valor).then(function () {
-        mostrarAviso(valor > 0 ? 'Meta guardada: ' + miles.format(valor) + ' personas' : 'Meta desactivada');
+      var boton = e.target.querySelector('[type="submit"]');
+      boton.disabled = true;
+
+      Promise.all([D.fijarMeta(valor), D.fijarNota(campoNota.value)]).then(function () {
+        mostrarAviso(valor > 0
+          ? 'Guardado: faltan ' + miles.format(Math.max(0, valor - personasActuales)) + ' personas'
+          : 'Guardado. La meta queda oculta en la portada');
         return refrescar();
       }).catch(function (err) {
         mostrarError($('#errorMeta'), textoDeError(err));
+      }).finally(function () {
+        boton.disabled = false;
       });
     });
 

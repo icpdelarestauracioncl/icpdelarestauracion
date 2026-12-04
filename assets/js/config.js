@@ -63,7 +63,11 @@ window.CONFIG = {
     palabraSingular: 'persona',
     palabraPlural: 'personas',
     meta: 0,                    // 0 = sin meta. Si pones un número, se muestra
-    mostrarMeta: false          // la barra de avance (en personas, no en pesos)
+    mostrarMeta: false,         // la barra de avance (en personas, no en pesos)
+
+    // Aviso bajo el contador. Esto es solo el texto de partida: una vez
+    // guardado desde el panel manda lo del panel, no lo de aquí.
+    nota: 'Se actualiza todos los días a las 9 de la mañana.'
   },
 
   /* --- Invitación a donar ------------------------------- */
