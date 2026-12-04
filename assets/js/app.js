@@ -755,12 +755,16 @@
 
   /* ---------- cabecera e interacciones ---------- */
 
+  /* la deja a mano para que el menú del celular pueda devolver la
+     cabecera a lo que le toque al cerrarse */
+  var ajustarCabecera = function () {};
+
   function prepararCabecera() {
     var cab = document.getElementById('cabecera');
     if (!cab) return;
-    var alternar = function () { cab.classList.toggle('flotando', window.scrollY > 40); };
-    alternar();
-    window.addEventListener('scroll', alternar, { passive: true });
+    ajustarCabecera = function () { cab.classList.toggle('flotando', window.scrollY > 40); };
+    ajustarCabecera();
+    window.addEventListener('scroll', ajustarCabecera, { passive: true });
   }
 
   function prepararRevelado() {
@@ -781,6 +785,101 @@
     }, 2000);
   }
 
+  /* ---------- menú del celular ---------- */
+
+  function prepararMenu() {
+    var boton = document.getElementById('menuBoton');
+    var panel = document.getElementById('menuMovil');
+    if (!boton || !panel) return;
+
+    /* Los enlaces se copian del menú de siempre: así no hay dos listas
+       que mantener, y si mañana cambia uno, cambia en los dos. */
+    var enlaces = document.querySelectorAll('.nav .nav__enlace:not(.nav__enlace--cta)');
+    if (!enlaces.length) return;
+    Array.prototype.forEach.call(enlaces, function (a, n) {
+      var copia = a.cloneNode(true);
+      copia.className = '';
+      copia.style.setProperty('--i', n);
+      panel.appendChild(copia);
+    });
+
+    var cerrando = null;
+
+    function abrir() {
+      clearTimeout(cerrando);
+      panel.hidden = false;
+      void panel.offsetWidth;              /* para que la transición arranque */
+      panel.dataset.abierto = 'true';
+      boton.setAttribute('aria-expanded', 'true');
+      boton.setAttribute('aria-label', 'Cerrar el menú');
+      document.getElementById('cabecera').classList.add('flotando');
+    }
+
+    function cerrar() {
+      if (boton.getAttribute('aria-expanded') !== 'true') return;
+      panel.dataset.abierto = 'false';
+      boton.setAttribute('aria-expanded', 'false');
+      boton.setAttribute('aria-label', 'Abrir el menú');
+      /* se esconde recién cuando termina de irse, para que se vea salir */
+      cerrando = setTimeout(function () { panel.hidden = true; }, 260);
+      ajustarCabecera();                   /* devuelve la cabecera a lo que toque */
+    }
+
+    boton.addEventListener('click', function () {
+      boton.getAttribute('aria-expanded') === 'true' ? cerrar() : abrir();
+    });
+    panel.addEventListener('click', function (e) { if (e.target.closest('a')) cerrar(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') cerrar(); });
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest('#menuMovil') && !e.target.closest('#menuBoton')) cerrar();
+    });
+    window.addEventListener('resize', function () { if (window.innerWidth > 960) cerrar(); });
+  }
+
+  /* ---------- la tarjeta de datos se pliega ---------- */
+
+  function prepararPlegado() {
+    var boton = document.getElementById('desplegarDatos');
+    var caja = document.getElementById('plegableDatos');
+    if (!boton || !caja) return;
+    var texto = boton.querySelector('.desplegar__texto');
+
+    function poner(abierto) {
+      caja.dataset.abierto = abierto ? 'true' : 'false';
+      boton.setAttribute('aria-expanded', abierto ? 'true' : 'false');
+      if (texto) texto.textContent = abierto ? 'Ocultar los datos' : 'Ver los datos para transferir';
+    }
+
+    boton.addEventListener('click', function () {
+      poner(caja.dataset.abierto !== 'true');
+    });
+
+    /* Quien llega aquí desde «Aportar por transferencia» viene a buscar
+       los datos: se los abrimos sin que tenga que tocar nada más. */
+    function siVieneAAportar() {
+      if (location.hash === '#aportar') poner(true);
+    }
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest('a[href="#aportar"]');
+      if (a) poner(true);
+    });
+    window.addEventListener('hashchange', siVieneAAportar);
+    siVieneAAportar();
+  }
+
+  /* ---------- el brillo del arco, una sola vez ---------- */
+
+  function prepararArco() {
+    var arco = document.getElementById('arco');
+    if (!arco || menosMovimiento.matches || !('IntersectionObserver' in window)) return;
+    var obs = new IntersectionObserver(function (es) {
+      if (!es[0].isIntersecting) return;
+      arco.dataset.brillo = 'true';
+      obs.disconnect();
+    }, { threshold: 0.5 });
+    obs.observe(arco);
+  }
+
   /* ---------- arranque ---------- */
 
   pintarTextos();
@@ -792,6 +891,9 @@
   prepararDestellos();
   prepararScroll();
   prepararCabecera();
+  prepararMenu();
+  prepararPlegado();
+  prepararArco();
   prepararRevelado();
   prepararArranqueContador();
 

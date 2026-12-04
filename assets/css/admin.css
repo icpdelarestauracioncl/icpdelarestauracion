@@ -270,3 +270,15 @@ table.movimientos tbody tr:last-child td { border-block-end: 0; }
 }
 .paso-numero:hover { background: var(--crema-hund); border-color: var(--azul-prof); }
 .paso-numero:active { transform: scale(0.94); }
+
+/* La fila recién registrada entra desde arriba con un destello de oro
+   que se apaga solo. La tabla se redibuja entera en cada cambio, así
+   que sin esto la fila nueva aparecía de golpe entre las demás. */
+@media (prefers-reduced-motion: no-preference) {
+  tr[data-nueva='true'] { animation: llega-fila 1500ms var(--sale, cubic-bezier(0.23, 1, 0.32, 1)) 1 both; }
+}
+@keyframes llega-fila {
+  0%   { opacity: 0; transform: translateY(-10px); background: oklch(76% 0.118 82 / 0.42); }
+  22%  { opacity: 1; transform: none;             background: oklch(76% 0.118 82 / 0.42); }
+  100% { opacity: 1; transform: none;             background: transparent; }
+}

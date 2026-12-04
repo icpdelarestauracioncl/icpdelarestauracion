@@ -107,6 +107,11 @@
     });
   }
 
+  /* Los ids que ya estaban en la tabla la vez anterior. La tabla se
+     vuelve a dibujar entera en cada cambio, así que sin esto no habría
+     forma de saber cuál fila es la recién llegada. */
+  var idsVistos = null;
+
   function pintarTabla(movs) {
     var cuerpo = $('#cuerpoTabla');
     var vacio  = $('#tablaVacia');
@@ -114,16 +119,23 @@
     if (!movs.length) {
       cuerpo.innerHTML = '';
       vacio.hidden = false;
+      idsVistos = {};
       return;
     }
     vacio.hidden = true;
+
+    var primeraVez = idsVistos === null;
+    var antes = idsVistos || {};
+    var ahora = {};
+    movs.forEach(function (m) { ahora[String(m.id)] = true; });
 
     cuerpo.innerHTML = movs.map(function (m) {
       var monto = Number(m.monto || 0);
       var personas = Number(m.personas);
       if (!Number.isFinite(personas)) personas = 1;
       var detalle = m.detalle ? escapar(m.detalle) : '<span style="color:var(--tinta-suave)">Sin detalle</span>';
-      return '<tr>' +
+      var nueva = !primeraVez && !antes[String(m.id)];
+      return '<tr' + (nueva ? ' data-nueva="true"' : '') + '>' +
         '<td class="col-fecha">' + fechaCorta(m.fecha) + '</td>' +
         '<td class="col-detalle">' + detalle + '</td>' +
         '<td class="col-monto' + (personas < 0 ? ' negativo' : '') + '">' + (personas > 0 ? '+' : '') + miles.format(personas) + '</td>' +
@@ -131,6 +143,8 @@
         '<td class="col-acciones"><button class="borrar" type="button" data-borrar="' + escapar(String(m.id)) + '">Eliminar</button></td>' +
         '</tr>';
     }).join('');
+
+    idsVistos = ahora;
   }
 
   function escapar(s) {

@@ -196,6 +196,70 @@ a { color: inherit; }
 .cabecera.flotando .nav__enlace:not(.nav__enlace--cta) { color: var(--tinta-suave); }
 .cabecera.flotando .nav__enlace:not(.nav__enlace--cta):hover { background: var(--crema-hund); color: var(--azul-prof); }
 @media (max-width: 960px) { .nav__enlace:not(.nav__enlace--cta) { display: none; } }
+
+/* --- 4-bis. Menú del celular ----------------------------- */
+/* Bajo 960px los tres enlaces se esconden; este botón los saca en un
+   panel. Mientras está abierto, la cabecera toma su aspecto «flotando»
+   para que el panel claro no quede sobre la foto oscura. */
+.menu-boton { display: none; }
+@media (max-width: 960px) {
+  .menu-boton {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 5px;
+    inline-size: 42px; block-size: 42px;
+    padding: 0;
+    border: 1px solid oklch(97.5% 0.011 85 / 0.3);
+    border-radius: 13px;
+    background: oklch(97.5% 0.011 85 / 0.09);
+    cursor: pointer;
+    transition: background var(--vel) var(--curva), border-color var(--vel) var(--curva),
+                transform 140ms var(--sale);
+  }
+}
+.menu-boton:active { transform: scale(0.93); }
+.menu-boton__raya {
+  inline-size: 18px; block-size: 2px; border-radius: 2px;
+  background: var(--crema);
+  transition: translate 260ms var(--sale), rotate 260ms var(--sale), opacity 150ms linear;
+}
+.cabecera.flotando .menu-boton { border-color: var(--linea); background: var(--crema); }
+.cabecera.flotando .menu-boton__raya { background: var(--azul-prof); }
+.menu-boton[aria-expanded='true'] .menu-boton__raya:nth-child(1) { translate: 0 7px; rotate: 45deg; }
+.menu-boton[aria-expanded='true'] .menu-boton__raya:nth-child(2) { opacity: 0; }
+.menu-boton[aria-expanded='true'] .menu-boton__raya:nth-child(3) { translate: 0 -7px; rotate: -45deg; }
+
+.menu-movil { display: none; }
+.menu-movil[hidden] { display: none !important; }
+@media (max-width: 960px) {
+  .menu-movil {
+    display: grid; gap: 0.15rem;
+    max-width: var(--max); margin-inline: auto;
+    padding: 0.35rem var(--gutter) 0.9rem;
+    opacity: 0; translate: 0 -10px;
+    transition: opacity 210ms var(--sale), translate 250ms var(--sale);
+  }
+  .menu-movil[data-abierto='true'] { opacity: 1; translate: 0 0; }
+  .menu-movil a {
+    display: block;
+    padding: 0.78rem 0.9rem;
+    border-radius: 11px;
+    font-size: var(--t-base);
+    font-weight: 500;
+    color: var(--tinta-suave);
+    text-decoration: none;
+    opacity: 0; translate: 0 -7px;
+    transition: opacity 230ms var(--sale), translate 230ms var(--sale), background var(--vel) var(--curva);
+  }
+  .menu-movil[data-abierto='true'] a {
+    opacity: 1; translate: 0 0;
+    transition-delay: calc(var(--i, 0) * 45ms);
+  }
+  .menu-movil a:hover, .menu-movil a:active { background: var(--crema-hund); color: var(--azul-prof); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-movil, .menu-movil a { transition: opacity 180ms linear; translate: 0 0 !important; }
+  .menu-boton__raya { transition: opacity 150ms linear; }
+}
 @media (max-width: 400px) {
   .marca__logo { inline-size: 40px; block-size: 40px; }
   .marca__nombre { font-size: 0.94rem; }
@@ -544,6 +608,35 @@ a { color: inherit; }
   .copiar[data-copiado='true'] .copiar__cara--pedir { translate: 0 0; }
 }
 
+/* La tarjeta guarda los seis datos plegados. El truco de las dos filas
+   de grid (0fr a 1fr) deja animar el alto sin medirlo con JavaScript. */
+.desplegar {
+  inline-size: 100%;
+  display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;
+  padding: 0.95rem 1.25rem;
+  font-family: var(--texto); font-size: var(--t-sm); font-weight: 600;
+  color: var(--azul-prof);
+  background: var(--crema);
+  border: 0; border-block-end: 1px solid var(--linea);
+  cursor: pointer;
+  transition: background var(--vel) var(--curva);
+}
+.desplegar:hover { background: var(--crema-hund); }
+.desplegar__flecha { inline-size: 18px; block-size: 18px; flex: none; transition: rotate 280ms var(--sale); }
+.desplegar[aria-expanded='true'] .desplegar__flecha { rotate: 180deg; }
+
+.plegable {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 360ms var(--mueve);
+}
+.plegable[data-abierto='true'] { grid-template-rows: 1fr; }
+.plegable__dentro { overflow: hidden; min-block-size: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .plegable { transition: none; }
+  .desplegar__flecha { transition: none; }
+}
+
 .tarjeta-datos__pie {
   padding: 1.15rem 1.25rem 1.35rem;
   border-block-start: 1px solid var(--linea);
@@ -558,7 +651,9 @@ a { color: inherit; }
 }
 
 /* --- 8. Redes -------------------------------------------- */
-.redes { padding-block: var(--seccion) calc(var(--seccion) * 0.7); background: var(--papel); border-block-start: 1px solid var(--linea); }
+/* menos aire muerto: antes sumaban dos secciones enteras de relleno
+   con una rayita flotando en medio */
+.redes { padding-block: clamp(2.6rem, 5vw, 4.4rem) calc(var(--seccion) * 0.7); background: var(--papel); border-block-start: 1px solid var(--linea); }
 .redes__interior { text-align: center; }
 .redes__titulo { font-size: var(--t-lg); font-weight: 500; color: var(--azul-prof); margin-block: 0.7rem 0.6rem; }
 .redes__bajada { font-size: var(--t-sm); color: var(--tinta-suave); max-inline-size: 46ch; margin-inline: auto; }
@@ -820,7 +915,7 @@ a { color: inherit; }
    14. Muro de publicaciones (marquee continuo)
    ============================================================ */
 .muro {
-  padding-block: var(--seccion);
+  padding-block: var(--seccion) clamp(2rem, 4vw, 3.4rem);
   background: var(--papel);
   overflow: hidden;
 }
@@ -1196,4 +1291,62 @@ a { color: inherit; }
 .portada__medio { will-change: transform; }
 @media (prefers-reduced-motion: no-preference) {
   .portada__medio { transform: translate3d(0, var(--parallax, 0px), 0); }
+}
+
+/* --- 18. Las cinco de la lista --------------------------- */
+
+/* a) Las tarjetas del muro no daban ninguna señal al dedo: solo
+      reaccionaban al mouse. El marco se hunde al tocarlas.
+      Ojo: la tarjeta misma lleva el transform de la cinta, así que
+      el que se mueve es el marco. */
+.posteo:active .posteo__marco { transform: scale(0.972); }
+@media (prefers-reduced-motion: reduce) { .posteo:active .posteo__marco { transform: none; } }
+
+/* b) Mientras el dato no llega, la cifra respira en vez de quedarse
+      apagada y quieta: así se ve que está esperando, no rota. */
+@media (prefers-reduced-motion: no-preference) {
+  .contador__cifra[data-cargando='true'] { animation: espera-cifra 1.7s ease-in-out infinite; }
+}
+@keyframes espera-cifra {
+  0%, 100% { opacity: 0.26; }
+  50%      { opacity: 0.52; }
+}
+
+/* c) Un brillo recorre el filo de oro del arco, una sola vez, cuando
+      el arco entra en pantalla. */
+.arco__brillo {
+  position: absolute;
+  inset-inline: -12%;
+  inset-block-end: -2px;
+  block-size: 100%;
+  border-start-start-radius: 50% 100%;
+  border-start-end-radius: 50% 100%;
+  border-block-start: 2px solid oklch(94% 0.085 92 / 0.95);
+  opacity: 0;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 38%, #000 50%, transparent 62%);
+          mask-image: linear-gradient(90deg, transparent 38%, #000 50%, transparent 62%);
+  -webkit-mask-size: 260% 100%;
+          mask-size: 260% 100%;
+  -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .arco[data-brillo='true'] .arco__brillo { animation: pasa-brillo 2.4s var(--curva) 1 both; }
+}
+@keyframes pasa-brillo {
+  0%   { opacity: 0;   -webkit-mask-position: -80% 0; mask-position: -80% 0; }
+  18%  { opacity: 1; }
+  82%  { opacity: 1; }
+  100% { opacity: 0;   -webkit-mask-position: 180% 0; mask-position: 180% 0; }
+}
+
+/* d) La foto de la portada entra acercándose apenas: el primer
+      segundo de la página deja de ser una imagen clavada. */
+@media (prefers-reduced-motion: no-preference) {
+  .portada__medio img { animation: acerca-portada 1600ms var(--sale) both; }
+}
+@keyframes acerca-portada {
+  from { transform: scale(1.055); }
+  to   { transform: none; }
 }

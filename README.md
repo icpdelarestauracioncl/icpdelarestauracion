@@ -5,6 +5,8 @@ Sitio estático (HTML, CSS y JavaScript, sin compilación) con:
 - **Portada** con el emblema, la foto de la comunidad y un **rotador de salmos** que va cambiando solo.
 - **Contador público de PERSONAS que han aportado** (nunca el monto en dinero), con olas animadas y barra de meta opcional.
 - **Muro de la comunidad**: tarjetas con fotos o videos que se desplazan solas, estilo Instagram.
+- **Menú de celular**: bajo 960px los enlaces se guardan en un panel que abre el botón de tres rayas.
+- **Datos de transferencia plegados**: se abren al tocar el botón, y solos cuando alguien llega desde «Aportar por transferencia».
 - **Datos de transferencia** con botón de copiar en cada campo y un "Copiar todos los datos".
 - **Panel de administración** (`admin.html`) para registrar aportes, corregir montos y fijar la meta.
 - **Redes sociales** de la iglesia.

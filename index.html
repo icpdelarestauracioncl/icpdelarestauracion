@@ -51,8 +51,17 @@
       <a class="nav__enlace" href="#aportar">Cómo aportar</a>
       <a class="nav__enlace" href="#muro">Comunidad</a>
       <a class="nav__enlace nav__enlace--cta boton boton--oro" href="#aportar">Quiero aportar</a>
+      <!-- En el celular los tres primeros enlaces se esconden aquí dentro.
+           El panel lo arma app.js copiándolos, para no escribirlos dos veces. -->
+      <button class="menu-boton" type="button" id="menuBoton"
+              aria-expanded="false" aria-controls="menuMovil" aria-label="Abrir el menú">
+        <span class="menu-boton__raya"></span>
+        <span class="menu-boton__raya"></span>
+        <span class="menu-boton__raya"></span>
+      </button>
     </nav>
   </div>
+  <div class="menu-movil" id="menuMovil" hidden></div>
 </header>
 
 <main id="contenido">
@@ -76,7 +85,6 @@
 
       <div class="portada__acciones">
         <a class="boton boton--oro" href="#aportar">Aportar por transferencia</a>
-        <a class="boton boton--fantasma" href="#recaudado">Ver lo recaudado</a>
       </div>
     </div>
   </section>
@@ -124,7 +132,7 @@
   <!-- ============ Arco ============ -->
   <!-- Aquí no va ola: la sección clara sube como la bóveda de un
        templo, con un filo de oro siguiendo la curva. -->
-  <div class="arco" aria-hidden="true"></div>
+  <div class="arco" id="arco" aria-hidden="true"><span class="arco__brillo"></span></div>
 
   <!-- ============ Datos de transferencia ============ -->
   <section class="aportar" id="aportar">
@@ -143,6 +151,18 @@
             <span>Destinatario</span>
           </div>
         </div>
+
+        <!-- Los seis datos van plegados: la tarjeta no los muestra todo el
+             rato. Se abren al tocar el botón, y solos cuando alguien llega
+             aquí desde «Aportar por transferencia», que para eso vino. -->
+        <button class="desplegar" type="button" id="desplegarDatos"
+                aria-expanded="false" aria-controls="plegableDatos">
+          <span class="desplegar__texto">Ver los datos para transferir</span>
+          <svg class="desplegar__flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+
+        <div class="plegable" id="plegableDatos" data-abierto="false">
+         <div class="plegable__dentro">
 
         <div class="dato">
           <div>
@@ -190,6 +210,9 @@
             <p class="dato__valor dato__valor--chico" id="valEmail">Icpdelarestauracion@gmail.com</p>
           </div>
           <button class="copiar" type="button" data-copiar="email" aria-label="Copiar correo">Copiar</button>
+        </div>
+
+         </div>
         </div>
 
         <div class="tarjeta-datos__pie">
