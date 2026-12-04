@@ -279,6 +279,9 @@ a { color: inherit; }
   /* Oscurece la columna del texto y deja respirar la foto hacia la
      derecha. Antes tapaba casi todo (0.92-0.98) y no se veía nada. */
   background:
+    /* el último tramo se cierra en azul-noche macizo: la ola de abajo
+       empieza con ese mismo color y la unión no deja raya */
+    linear-gradient(to top, oklch(16% 0.054 275 / 1) 0, oklch(16% 0.054 275 / 0) clamp(74px, 11vw, 140px)),
     linear-gradient(to right, oklch(13% 0.045 275 / 0.82) 0%, oklch(15% 0.052 275 / 0.6) 42%, oklch(17% 0.058 275 / 0.3) 72%, oklch(18% 0.06 275 / 0.22) 100%),
     linear-gradient(to top, oklch(13% 0.045 275 / 0.9) 0%, oklch(15% 0.052 275 / 0.6) 30%, oklch(17% 0.058 275 / 0.38) 64%, oklch(19% 0.065 275 / 0.34) 100%);
 }
@@ -335,7 +338,7 @@ a { color: inherit; }
 
 /* --- 6. Contador ----------------------------------------- */
 .contador {
-  background: var(--azul-noche);
+  background: var(--azul-prof);
   color: var(--crema);
   padding-block: var(--seccion);
   position: relative;
@@ -650,12 +653,12 @@ a { color: inherit; }
    sección siguiente, con flecos azules más claros detrás. */
 .olas--noche svg { transform: rotate(180deg); }
 .olas--noche {
-  --ola-fondo: var(--azul-noche);
+  --ola-fondo: var(--azul-prof);          /* el contador, que viene abajo */
   --ola-alto: clamp(70px, 10vw, 130px);
-  --ola-1: oklch(80% 0.062 277); --op-1: 0.18;
-  --ola-2: oklch(60% 0.098 277); --op-2: 0.28;
-  --ola-3: oklch(40% 0.105 276); --op-3: 0.5;
-  --ola-4: oklch(25% 0.082 275); --op-4: 1;
+  --ola-1: oklch(80% 0.062 277); --op-1: 0.16;
+  --ola-2: oklch(58% 0.098 277); --op-2: 0.24;
+  --ola-3: oklch(36% 0.1 276);   --op-3: 0.45;
+  --ola-4: var(--azul-noche);    --op-4: 1;   /* el mismo de la portada */
 }
 
 /* Las otras dos suben: la cresta entra en la sección de arriba y la
@@ -669,6 +672,29 @@ a { color: inherit; }
   --ola-3: oklch(90% 0.028 85);  --op-3: 0.5;
   --ola-4: var(--crema);         --op-4: 1;
 }
+
+/* Arco: entre el contador y «cómo aportar» no va una ola, sino el
+   borde de la sección clara subiendo como la bóveda de un templo,
+   con un filo de oro que sigue la curva. */
+.arco {
+  position: relative;
+  block-size: clamp(40px, 5.5vw, 76px);
+  background: var(--azul-prof);          /* la sección de arriba */
+  margin-block: -1px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.arco::before, .arco::after {
+  content: '';
+  position: absolute;
+  inset-inline: -12%;
+  inset-block-end: -2px;
+  block-size: 100%;
+  border-start-start-radius: 50% 100%;
+  border-start-end-radius: 50% 100%;
+}
+.arco::before { background: var(--crema); }     /* la sección de abajo */
+.arco::after  { border-block-start: 2px solid oklch(63% 0.117 79 / 0.5); }
 
 /* Del papel a la noche: los flecos son azules */
 .olas--a-noche {

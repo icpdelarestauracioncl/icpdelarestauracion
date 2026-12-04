@@ -24,7 +24,7 @@ assets/js/app.js            Lógica de la portada
 assets/js/admin.js          Lógica del panel
 assets/img/logo.png         Emblema de la iglesia (PNG transparente)
 assets/img/comunidad.jpg    Foto de portada
-assets/img/galeria/         Fotos y videos del muro de la comunidad
+assets/img/ig/              Fotos de las publicaciones de Instagram
 supabase/schema.sql         Script para crear la base de datos
 .github/workflows/          Acción que mantiene Supabase despierto
 CNAME                       Dominio propio
@@ -238,30 +238,47 @@ versiculos: [
 versiculosIntervalo: 9,   // segundos que dura cada uno
 ```
 
-### Muro de la comunidad (estilo Instagram)
+### Muro de la comunidad (las publicaciones de Instagram)
 
-Las tarjetas se desplazan solas y **aceptan fotos y videos**. Para poner
-publicaciones reales:
+La cinta avanza sola, sin parar; al pasar el mouse baja a un tercio de
+la velocidad pero sigue caminando, y también se puede arrastrar con el
+mouse o deslizar con el dedo. Respeta «reducir movimiento» del sistema:
+a quien lo tenga puesto le queda quieta y la corre a mano.
 
-1. Descarga la foto o el video del post y guárdalo en
-   `assets/img/galeria/` (por ejemplo `culto-domingo.mp4`).
-2. Agrégalo a `muro.publicaciones` en `config.js`:
+Cada publicación lleva **su enlace a Instagram y una copia de su foto**
+guardada en `assets/img/ig/`. La copia no es un capricho: el recuadro
+que sirve Instagram viene de otro dominio y el navegador solo lo puede
+mover de a un píxel entero, así que en una cinta lenta se veía a
+tirones. Con la foto propia se desliza fino, y además las seis juntas
+pesan 259 KB — menos que un solo recuadro de Instagram.
+
+Para agregar una publicación:
+
+1. Abre el post en Instagram y copia el enlace de la barra (sirve igual
+   para fotos y para reels). El código es lo que va después de `/p/` o
+   `/reel/`: en `instagram.com/reel/DgJZB5XKSEY/` el código es
+   `DgJZB5XKSEY`.
+2. Guarda su foto en `assets/img/ig/<código>.webp`, recortada a 4:5
+   (640 × 800) para que todas las tarjetas calcen igual.
+3. Agrégala arriba de `muro.publicaciones` en `config.js`:
 
 ```js
 {
-  medio:  'assets/img/galeria/culto-domingo.mp4',
-  texto:  'Culto de alabanza del domingo',
-  fecha:  '30 nov',
-  enlace: 'https://www.instagram.com/p/XXXXXXXXX/'
+  instagram: 'https://www.instagram.com/reel/DgJZB5XKSEY/',
+  medio:     'assets/img/ig/DgJZB5XKSEY.webp',
+  reel:      true,                       // pone el triangulito de video
+  texto:     'Culto de adoración de los martes'
 }
 ```
 
-Los `.mp4`, `.webm` y `.mov` se reproducen solos, en silencio y en bucle;
-todo lo demás se trata como foto. El carrusel se detiene cuando pasas el
-mouse por encima y respeta "reducir movimiento" del sistema.
+Si no le pones `medio`, la tarjeta vuelve sola al recuadro oficial de
+Instagram: se ve la publicación de verdad, pero se mueve a tirones.
+Un `.mp4`, `.webm` o `.mov` en `medio` se reproduce solo, en silencio
+y en bucle.
 
-> Las fotos que están ahora salieron de la foto de portada, para que se
-> vea cómo queda. Reemplázalas cuando tengas el material real.
+Seis publicaciones es un buen número. La cinta hace copias de las
+tarjetas solo si hacen falta para tapar el ancho de la pantalla: en el
+celular no hace ninguna.
 
 ---
 

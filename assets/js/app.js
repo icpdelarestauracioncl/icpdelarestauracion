@@ -285,10 +285,14 @@
 
   function tarjetaPosteo(p) {
     var codigo = codigoInstagram(p.instagram || p.enlace);
+    var enlace = p.instagram || p.enlace ||
+                 (codigo ? 'https://www.instagram.com/p/' + codigo + '/' : '');
 
-    if (codigo) {
-      /* El embed de Instagram trae su propia cabecera, su foto o video
-         y su pie. Es la publicación de verdad, no una copia. */
+    /* Sin foto propia, se cae al recuadro oficial de Instagram: la
+       publicación de verdad, con su pie y sus «me gusta». Es el plan B,
+       porque viene de otro dominio y el navegador solo lo mueve de a un
+       píxel entero: en una cinta lenta eso se ve a tirones. */
+    if (!p.medio && codigo) {
       return '<article class="posteo posteo--ig">' +
                '<div class="posteo__marco posteo__marco--ig">' +
                  '<iframe src="https://www.instagram.com/p/' + escapar(codigo) + '/embed/"' +
@@ -302,28 +306,26 @@
     var esVideo = /\.(mp4|webm|mov)$/i.test(p.medio);
     var medio = esVideo
       ? '<video src="' + escapar(p.medio) + '" autoplay muted loop playsinline preload="metadata"></video>'
-      : '<img src="' + escapar(p.medio) + '" alt="' + escapar(p.texto || '') + '" loading="lazy" decoding="async">';
+      : '<img src="' + escapar(p.medio) + '" alt="' + escapar(p.texto || 'Publicación de la iglesia') + '"' +
+        ' width="640" height="800" decoding="async">';
 
-    var marca = esVideo
+    /* El triángulo avisa que detrás hay un video (un reel) */
+    var marca = (esVideo || p.reel)
       ? '<span class="posteo__marca"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="8 5 19 12 8 19"/></svg></span>'
       : '';
 
+    var pie = p.fecha ? '<p class="posteo__fecha">' + escapar(p.fecha) + '</p>' : '';
     var cuerpo =
       '<div class="posteo__marco">' + medio + marca + '</div>' +
       '<div>' +
-        '<p class="posteo__texto">' + escapar(p.texto || '') + '</p>' +
-        '<p class="posteo__fecha">' + escapar(p.fecha || '') + '</p>' +
+        '<p class="posteo__texto">' + escapar(p.texto || '') + '</p>' + pie +
       '</div>';
 
-    return p.enlace
-      ? '<a class="posteo" href="' + escapar(p.enlace) + '" target="_blank" rel="noopener noreferrer">' + cuerpo + '</a>'
+    return enlace
+      ? '<a class="posteo" href="' + escapar(enlace) + '" target="_blank" rel="noopener noreferrer">' + cuerpo + '</a>'
       : '<div class="posteo">' + cuerpo + '</div>';
   }
 
-  /* La cinta no para nunca. Al pasar el mouse baja a paso lento,
-     pero sigue caminando. Se maneja con la Web Animations API:
-     cambiar playbackRate no corta ni salta el movimiento, cosa que
-     tocar animation-duration en CSS sí hace. */
   /* La cinta del muro.
 
      No se anima la fila entera, sino cada tarjeta: para una posición
@@ -412,7 +414,7 @@
     setTimeout(medir, 2500);
 
     var enCelular = window.matchMedia('(max-width: 767px)');
-    var LENTO = 0.28;                     /* con el mouse encima: sigue, más despacio */
+    var LENTO = 0.3;                     /* con el mouse encima: sigue, más despacio */
     var antes = 0, encima = false, foco = false, visible = true;
     var arrastre = null, movio = false, espera = 0, inercia = 0, hist = [];
 

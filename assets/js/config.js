@@ -67,24 +67,47 @@ window.CONFIG = {
   /* --- Muro de Instagram -------------------------------- */
   /* Cada tarjeta es el embed oficial de la publicación: se ve
      la foto o el video de verdad, con su texto y sus "me gusta".
-     Para agregar una nueva: abre la publicación en Instagram,
-     copia el enlace de la barra del navegador y pégalo aquí
-     arriba de la lista. Sirve igual para fotos y para reels.
-     Si la publicación se borra en Instagram, desaparece de aquí.
-     Seis es el máximo sano: la cinta las duplica para cerrar el
-     bucle, o sea doce embeds de Instagram cargando a la vez. */
+     Cada una lleva el enlace a Instagram y una copia de su foto
+     guardada en assets/img/ig/. La copia es lo que hace que la
+     cinta se deslice fina: el recuadro que sirve Instagram viene
+     de otro dominio y el navegador solo lo puede mover de a un
+     píxel entero, así que se veía a tirones. Además las seis
+     fotos juntas pesan 259 KB, menos que un solo recuadro.
+
+     Para agregar una publicación: pega aquí su enlace, guarda su
+     foto en assets/img/ig/<código>.webp recortada a 4:5 (640x800)
+     y escribe una línea de texto. Si no le pones «medio», la
+     tarjeta vuelve sola al recuadro oficial de Instagram.
+     Seis es un buen número; más no caben en la cinta. */
   muro: {
     titulo: 'Lo último de nuestra comunidad',
-    bajada: 'Las publicaciones de @jovenes_restauracion_, tal como están en Instagram.',
+    bajada: 'Lo que compartimos en @jovenes_restauracion_. Toca una publicación para verla completa.',
     enlaceRed: 'https://www.instagram.com/jovenes_restauracion_',
     etiquetaRed: 'Síguenos en Instagram',
     publicaciones: [
-      { instagram: 'https://www.instagram.com/reel/DgJZB5XKSEY/' },
-      { instagram: 'https://www.instagram.com/reel/De98mjcKqJI/' },
-      { instagram: 'https://www.instagram.com/p/Defu5XglugO/'    },
-      { instagram: 'https://www.instagram.com/p/Dd69cr2lgvY/'    },
-      { instagram: 'https://www.instagram.com/reel/DcMk0Q7KK2I/' },
-      { instagram: 'https://www.instagram.com/p/DbTuqwZlkjs/'    }
+      { instagram: 'https://www.instagram.com/reel/DgJZB5XKSEY/',
+        medio: 'assets/img/ig/DgJZB5XKSEY.webp', reel: true,
+        texto: 'Culto de adoración de los martes' },
+
+      { instagram: 'https://www.instagram.com/reel/De98mjcKqJI/',
+        medio: 'assets/img/ig/De98mjcKqJI.webp', reel: true,
+        texto: 'Día Nacional de las Iglesias Evangélicas' },
+
+      { instagram: 'https://www.instagram.com/p/Defu5XglugO/',
+        medio: 'assets/img/ig/Defu5XglugO.webp',
+        texto: 'Domingo junto a la Iglesia Asamblea de Dios Pentecostal' },
+
+      { instagram: 'https://www.instagram.com/p/Dd69cr2lgvY/',
+        medio: 'assets/img/ig/Dd69cr2lgvY.webp',
+        texto: '«Acuérdate de tu Creador en los días de tu juventud»' },
+
+      { instagram: 'https://www.instagram.com/reel/DcMk0Q7KK2I/',
+        medio: 'assets/img/ig/DcMk0Q7KK2I.webp', reel: true,
+        texto: 'Segundo encuentro de varones' },
+
+      { instagram: 'https://www.instagram.com/p/DbTuqwZlkjs/',
+        medio: 'assets/img/ig/DbTuqwZlkjs.webp',
+        texto: 'Culto de Santa Cena' }
     ]
   },
 
