@@ -106,12 +106,30 @@
       <h2 class="contador__titulo" data-palabras data-campo="campaniaTitulo">Personas que ya han donado</h2>
       <p class="contador__bajada" data-campo="campaniaDescripcion">Cada donación queda registrada aquí. Gracias por sostener esta obra.</p>
 
-      <!-- Los aros van fuera del párrafo de la cifra: app.js reescribe ese
-           texto en cada actualización y se los llevaría por delante. -->
+      <!-- El polvo va fuera del párrafo de la cifra: app.js reescribe ese
+           texto en cada actualización y se llevaría las motas por delante.
+           Cada mota trae su sitio (--x), cuándo entra (--d), lo que tarda
+           en subir (--t) y su tamaño (--s). Están escritas a mano y no
+           sorteadas, para que la portada se vea igual en cada visita. -->
       <div class="cifra-caja">
         <p class="contador__cifra" id="cifra" data-cargando="true" aria-live="polite" aria-atomic="true">0</p>
-        <span class="aros" aria-hidden="true">
-          <i class="aro"></i><i class="aro"></i><i class="aro"></i>
+        <span class="polvo" aria-hidden="true">
+          <i style="--x:6%;--d:-0.5s;--t:12s;--s:3px"></i>
+          <i style="--x:14%;--d:-7.2s;--t:14s;--s:2px"></i>
+          <i style="--x:21%;--d:-3.1s;--t:11s;--s:3px"></i>
+          <i style="--x:29%;--d:-10.4s;--t:13s;--s:2px"></i>
+          <i style="--x:36%;--d:-5.6s;--t:15s;--s:4px"></i>
+          <i style="--x:43%;--d:-12.8s;--t:12s;--s:2px"></i>
+          <i style="--x:50%;--d:-2.2s;--t:14s;--s:3px"></i>
+          <i style="--x:57%;--d:-8.9s;--t:11s;--s:2px"></i>
+          <i style="--x:64%;--d:-4.4s;--t:13s;--s:3px"></i>
+          <i style="--x:71%;--d:-11.6s;--t:15s;--s:2px"></i>
+          <i style="--x:78%;--d:-6.3s;--t:12s;--s:4px"></i>
+          <i style="--x:85%;--d:-1.7s;--t:14s;--s:2px"></i>
+          <i style="--x:92%;--d:-9.5s;--t:11s;--s:3px"></i>
+          <i style="--x:2%;--d:-13.4s;--t:13s;--s:2px"></i>
+          <i style="--x:47%;--d:-14.6s;--t:16s;--s:2px"></i>
+          <i style="--x:97%;--d:-3.8s;--t:15s;--s:3px"></i>
         </span>
       </div>
       <span class="contador__unidad" id="cifraUnidad">personas</span>

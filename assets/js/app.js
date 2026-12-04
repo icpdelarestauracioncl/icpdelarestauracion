@@ -733,8 +733,8 @@
     var personas = r.personas;
 
     /* Si el número sube con la página ya abierta, es que alguien acaba
-       de donar: un aro de oro lo cuenta. La primera carga no cuenta,
-       claro, que ahí sube desde cero. */
+       de donar: la cifra se enciende una vez para contarlo. La primera
+       carga no cuenta, claro, que ahí sube desde cero. */
     if (cifra && personasVistas !== null && personas > personasVistas) {
       cifra.dataset.nueva = 'false';
       void cifra.offsetWidth;            /* reinicia la animación */

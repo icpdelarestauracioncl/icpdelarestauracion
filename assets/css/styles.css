@@ -1201,76 +1201,87 @@ a { color: inherit; }
   100%    { transform: translateX(340%) skewX(-18deg); }
 }
 
-/* --- 17.5 Aros que salen detrás de la cifra -------------- */
-/* Son tres y se solapan: cada uno recorre su camino en 11,9s y nace
-   uno cada 6s, así que en todo momento hay dos a la vista — uno ya
-   abierto y otro saliendo del número. Con cuatro quedaba saturado y
-   con un solo aro a la vez no se notaba que iban saliendo.
+/* --- 17.5 Polvo de luz detrás de la cifra ---------------- */
+/* Motas de oro que suben despacio por detrás del número, como polvo
+   en un rayo de sol. Antes había aros, pero un aro es un círculo de
+   lado fijo y el número se ensancha con cada dígito: con 10.155 el
+   aro quedaba metido entre las cifras en vez de rodearlas. El polvo
+   no tiene forma propia, así que le da igual un dígito o seis.
 
-   El truco de los tiempos: la vuelta dura 18s, pero el aro solo se
-   ve en el primer 72% (12,96s); el resto lo pasa invisible, esperando
-   su turno. Como los tres van desfasados un tercio de vuelta (6s) y
-   12,96 es más del doble de 6, nunca baja de dos a la vista, ni
-   siquiera en el instante del relevo. */
+   Cada mota trae desde el html su sitio (--x), su retraso (--d), lo
+   que tarda en subir (--t) y su tamaño (--s). Los retrasos son
+   negativos a propósito: la página abre con el polvo ya repartido
+   por el aire, en vez de soltarlo todo junto al cargar. */
 .contador__cifra { position: relative; }
 
-.cifra-caja { position: relative; }
+/* inline-block a propósito: así la caja mide lo que mide el número y
+   la franja de polvo lo sigue. Siendo bloque ocupaba el ancho entero
+   de la sección y las motas quedaban desparramadas por los bordes,
+   lejos de la cifra, como estrellas sueltas. */
+.cifra-caja {
+  position: relative;
+  display: inline-block;
+}
 
-.aros {
+.polvo {
+  --alto: clamp(130px, 20vw, 300px);
   position: absolute;
-  inset-block-start: 50%; inset-inline-start: 50%;
-  inline-size: 0; block-size: 0;
+  inset-block-start: -40%;
+  inset-block-end: -18%;
+  inset-inline: -16%;
   z-index: -1;
   pointer-events: none;
+  /* recortado por arriba: ninguna mota llega a pisar el título */
+  overflow: hidden;
 }
-.aro {
+.polvo i {
   position: absolute;
-  inset-block-start: 0; inset-inline-start: 0;
-  inline-size: var(--t-cifra); block-size: var(--t-cifra);
-  margin-block-start: calc(var(--t-cifra) / -2);
-  margin-inline-start: calc(var(--t-cifra) / -2);
+  inset-block-end: 0;
+  inset-inline-start: var(--x, 50%);
+  inline-size: var(--s, 3px);
+  block-size: var(--s, 3px);
   border-radius: 50%;
-  border: 1px solid oklch(63% 0.117 79 / 0.46);
+  background: var(--oro-claro);
+  box-shadow: 0 0 7px oklch(76% 0.118 82 / 0.5);
   opacity: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .contador__cifra[data-cargando='false'] + .aros .aro {
-    animation: sale-aro 18s linear infinite;
+  .contador__cifra[data-cargando='false'] + .polvo i {
+    animation: flota-mota var(--t, 13s) linear var(--d, 0s) infinite;
   }
-  .contador__cifra[data-cargando='false'] + .aros .aro:nth-child(2) { animation-delay: -6s; }
-  .contador__cifra[data-cargando='false'] + .aros .aro:nth-child(3) { animation-delay: -12s; }
 }
-@keyframes sale-aro {
-  0%   { opacity: 0;    transform: scale(0.34); }
-  8%   { opacity: 0.75; }
-  38%  { opacity: 0.28; }
-  72%  { opacity: 0;    transform: scale(2.5); }
-  /* de aquí al final espera invisible: es el hueco que deja pasar
-     a los otros aros antes de volver a salir */
-  100% { opacity: 0;    transform: scale(2.5); }
+@keyframes flota-mota {
+  0%   { opacity: 0;    transform: translateY(0) scale(0.6); }
+  12%  { opacity: 0.8;  }
+  70%  { opacity: 0.45; }
+  100% { opacity: 0;    transform: translateY(calc(var(--alto) * -1)) scale(1.15); }
 }
 
-/* Llegó alguien nuevo mientras la página estaba abierta: un aro de oro
-   se abre una sola vez. No es decoración: avisa de que el número que
-   acaba de cambiar cambió porque alguien donó recién. */
+/* Llegó alguien nuevo mientras la página estaba abierta: la cifra se
+   enciende una sola vez. No es decoración: avisa de que el número que
+   acaba de cambiar cambió porque alguien donó recién. Es un resplandor
+   y no un aro por lo mismo que el polvo: un aro no le queda bien a un
+   número de seis dígitos. */
 .contador__cifra::after {
   content: '';
   position: absolute;
-  inset-block-start: 50%; inset-inline-start: 50%;
-  inline-size: 1.35em; block-size: 1.35em;
-  margin: -0.675em 0 0 -0.675em;
+  inset-block: -55%;
+  inset-inline: -16%;
   border-radius: 50%;
-  border: 2px solid oklch(76% 0.118 82 / 0.75);
+  background: radial-gradient(ellipse at center,
+              oklch(76% 0.118 82 / 0.5) 0%,
+              oklch(76% 0.118 82 / 0.15) 45%,
+              transparent 72%);
   opacity: 0;
   z-index: -1;
   pointer-events: none;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .contador__cifra[data-nueva='true']::after { animation: aro-nuevo 1200ms var(--sale) 1; }
+  .contador__cifra[data-nueva='true']::after { animation: brota-nuevo 1400ms var(--sale) 1; }
 }
-@keyframes aro-nuevo {
-  from { opacity: 0.85; transform: scale(0.55); }
-  to   { opacity: 0;    transform: scale(1.75); }
+@keyframes brota-nuevo {
+  from { opacity: 0.95; transform: scale(0.55); }
+  to   { opacity: 0;    transform: scale(1.5); }
 }
 /* --- 17.6 Filas de la transferencia, escalonadas --------- */
 @media (prefers-reduced-motion: no-preference) {
