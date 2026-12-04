@@ -269,10 +269,11 @@
       enlace.hidden = true;
     }
 
-    /* duplicada: la animación va de 0 a -50%, así el bucle calza exacto */
-    var tarjetas = posts.map(tarjetaPosteo).join('');
-    pista.innerHTML = tarjetas + tarjetas;
-    prepararCinta(posts.length);
+    /* Van solo las publicaciones de verdad. Las copias que hagan falta
+       para que la cinta nunca quede vacía las saca prepararCinta según
+       el ancho de la pantalla: en el celular no copia ninguna. */
+    pista.innerHTML = posts.map(tarjetaPosteo).join('');
+    prepararCinta();
   }
 
   /* De cualquier enlace de Instagram saca el código y arma el embed
@@ -323,28 +324,187 @@
      pero sigue caminando. Se maneja con la Web Animations API:
      cambiar playbackRate no corta ni salta el movimiento, cosa que
      tocar animation-duration en CSS sí hace. */
-  function prepararCinta(cuantas) {
+  /* La cinta del muro.
+
+     No se anima la fila entera, sino cada tarjeta: para una posición
+     dada, la tarjeta i va en ((i*paso - pos) módulo largo), y la que
+     se sale por un lado vuelve a entrar por el otro. Dos ventajas:
+     no hay salto cuando el bucle vuelve a empezar, y cada tarjeta es
+     una capa aparte para el navegador, de modo que los recuadros de
+     Instagram —que son de otro dominio— se deslizan en vez de avanzar
+     a saltos de un píxel.
+
+     La velocidad va en píxeles por segundo, no en segundos de vuelta,
+     así no cambia el ritmo si un día hay más o menos publicaciones. */
+  function prepararCinta() {
     var pista = document.getElementById('marquesina');
     var visor = document.getElementById('muroPista');
     if (!pista || !visor) return;
 
-    if (menosMovimiento.matches || !pista.animate) return;
+    /* Quien pidió menos movimiento la ve quieta y la corre a mano:
+       el CSS deja el visor con barra de desplazamiento. */
+    if (menosMovimiento.matches) return;
 
-    var segundos = Math.max(45, cuantas * 11);
-    var cinta = pista.animate(
-      [{ transform: 'translate3d(0, 0, 0)' }, { transform: 'translate3d(-50%, 0, 0)' }],
-      { duration: segundos * 1000, iterations: Infinity, easing: 'linear' }
-    );
+    var originales = Array.prototype.slice.call(pista.children);
+    if (originales.length < 2) return;
 
-    visor.addEventListener('mouseenter', function () { cinta.playbackRate = 0.22; });
-    visor.addEventListener('mouseleave', function () { cinta.playbackRate = 1; });
-    visor.addEventListener('focusin',    function () { cinta.playbackRate = 0.22; });
-    visor.addEventListener('focusout',   function () { cinta.playbackRate = 1; });
+    var piezas = [], paso = 0, largo = 0, anchoVisor = 0, pos = 0;
 
-    /* con la pestaña en segundo plano no tiene sentido gastar batería */
-    document.addEventListener('visibilitychange', function () {
-      document.hidden ? cinta.pause() : cinta.play();
+    function pintar() {
+      if (!largo) return;
+      pos = ((pos % largo) + largo) % largo;
+      for (var i = 0; i < piezas.length; i++) {
+        var x = (((i * paso - pos) % largo) + largo) % largo;
+        if (x > largo - paso) x -= largo;   /* la que ya pasó espera por la izquierda */
+        piezas[i].style.transform = 'translate3d(' + x.toFixed(1) + 'px,0,0)';
+      }
+    }
+
+    function copiar() {
+      originales.forEach(function (n) {
+        var c = n.cloneNode(true);
+        c.setAttribute('aria-hidden', 'true');
+        c.classList.add('posteo--copia');
+        /* las copias no se tabulan: el teclado recorre las de verdad */
+        var dentro = c.querySelectorAll('a, button, iframe, [tabindex]');
+        for (var k = 0; k < dentro.length; k++) dentro[k].setAttribute('tabindex', '-1');
+        pista.appendChild(c);
+      });
+    }
+
+    function medir() {
+      pista.classList.remove('cinta-medida');
+      pista.style.height = '';
+      piezas.forEach(function (n) { n.style.transform = ''; });
+
+      anchoVisor = visor.clientWidth;
+      var ancho = originales[0].getBoundingClientRect().width;
+      if (!ancho) return;
+      paso = ancho + (parseFloat(getComputedStyle(pista).columnGap) || 0);
+
+      /* tantas copias como hagan falta para cubrir el visor y una más
+         a cada lado; en una pantalla angosta no hace falta ninguna */
+      for (var k = 0; k < 4 && pista.children.length * paso < anchoVisor + 2 * paso; k++) copiar();
+
+      piezas = Array.prototype.slice.call(pista.children);
+      largo = piezas.length * paso;
+
+      var cs = getComputedStyle(pista);
+      var arriba = parseFloat(cs.paddingTop) || 0;
+      var abajo  = parseFloat(cs.paddingBottom) || 0;
+      var alto = 0;
+      piezas.forEach(function (n) { alto = Math.max(alto, n.getBoundingClientRect().height); });
+
+      pista.style.setProperty('--ancho', ancho + 'px');
+      pista.style.setProperty('--pt', arriba + 'px');
+      pista.style.setProperty('--alto', Math.ceil(alto) + 'px');
+      pista.style.height = Math.ceil(alto + arriba + abajo) + 'px';
+      pista.classList.add('cinta-medida');
+      pintar();
+    }
+
+    medir();
+    window.addEventListener('resize', function () {
+      if (visor.clientWidth !== anchoVisor) medir();
     });
+    /* el alto cambia cuando los recuadros de Instagram terminan de cargar */
+    window.addEventListener('load', medir);
+    setTimeout(medir, 2500);
+
+    var enCelular = window.matchMedia('(max-width: 767px)');
+    var LENTO = 0.28;                     /* con el mouse encima: sigue, más despacio */
+    var antes = 0, encima = false, foco = false, visible = true;
+    var arrastre = null, movio = false, espera = 0, inercia = 0, hist = [];
+
+    function velocidad() { return enCelular.matches ? 24 : 38; }   /* píxeles por segundo */
+    function objetivo() {
+      if (foco || !visible || document.hidden || performance.now() < espera) return 0;
+      return -velocidad() * (encima ? LENTO : 1);                  /* negativa: avanza hacia la izquierda */
+    }
+
+    var vAhora = -velocidad();
+
+    function latido(t) {
+      var dt = antes ? Math.min(50, t - antes) / 1000 : 0;
+      antes = t;
+      if (largo > 0 && !arrastre) {
+        if (Math.abs(inercia) > 15) {
+          pos += inercia * dt;
+          inercia *= Math.exp(-dt * 3.2);
+          pintar();
+          espera = Math.max(espera, performance.now() + 1500);
+          vAhora = 0;
+        } else {
+          inercia = 0;
+          /* la velocidad real persigue a la buscada: ni frenazo ni tirón */
+          vAhora += (objetivo() - vAhora) * (1 - Math.exp(-dt * 3));
+          if (Math.abs(vAhora) > 0.02) { pos -= vAhora * dt; pintar(); }
+        }
+      }
+      requestAnimationFrame(latido);
+    }
+    requestAnimationFrame(latido);
+
+    /* El recuadro de Instagram se traga el mouse por dentro, pero entrar
+       y salir del visor sí avisa, que es lo que necesitamos. */
+    visor.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') encima = true; });
+    visor.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') encima = false; });
+    visor.addEventListener('focusin',  function () { foco = true; });
+    visor.addEventListener('focusout', function () { foco = false; });
+
+    /* arrastrar con el mouse o deslizar con el dedo, con inercia */
+    visor.addEventListener('pointerdown', function (e) {
+      if (e.button !== 0) return;
+      if (e.pointerType === 'mouse') e.preventDefault();
+      arrastre = { x: e.clientX, pos: pos, id: e.pointerId };
+      movio = false; inercia = 0; vAhora = 0;
+      hist = [[performance.now(), 0]];
+    });
+    window.addEventListener('pointermove', function (e) {
+      if (!arrastre || e.pointerId !== arrastre.id) return;
+      var d = e.clientX - arrastre.x;
+      if (!movio) {
+        if (Math.abs(d) < 6) return;
+        movio = true;
+        visor.classList.add('arrastrando');
+        try { visor.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+      hist.push([performance.now(), d]);
+      if (hist.length > 6) hist.shift();
+      pos = arrastre.pos - d;
+      pintar();
+    }, { passive: true });
+
+    function soltar(e) {
+      if (!arrastre || (e && e.pointerId !== arrastre.id)) return;
+      var fue = movio, tipo = e && e.pointerType;
+      arrastre = null;
+      visor.classList.remove('arrastrando');
+      if (fue) {
+        var a = hist[0], b = hist[hist.length - 1];
+        var dtm = Math.max(16, b[0] - a[0]);
+        if (tipo !== 'mouse' && performance.now() - b[0] < 120) {
+          inercia = Math.max(-2500, Math.min(2500, -(b[1] - a[1]) / dtm * 1000));
+        }
+        if (tipo === 'mouse') {
+          try { encima = visor.matches(':hover'); } catch (err) { encima = false; }
+        }
+      }
+      espera = performance.now() + 1800;
+    }
+    window.addEventListener('pointerup', soltar);
+    window.addEventListener('pointercancel', soltar);
+    /* si venía arrastrando, el clic de soltar no debe abrir nada */
+    visor.addEventListener('click', function (e) {
+      if (movio) { e.preventDefault(); e.stopPropagation(); movio = false; }
+    }, true);
+    visor.addEventListener('dragstart', function (e) { e.preventDefault(); });
+
+    /* fuera de la pantalla no gasta batería */
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) { visible = es[0].isIntersecting; },
+        { rootMargin: '200px 0px' }).observe(visor);
+    }
   }
 
   /* ---------- destellos de la portada ---------- */

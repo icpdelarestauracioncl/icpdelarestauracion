@@ -628,10 +628,14 @@ a { color: inherit; }
   block-size: var(--ola-alto, clamp(90px, 13vw, 170px));
   overflow: hidden;
 }
+/* Cada capa lleva su propio color: del más claro y transparente al
+   fondo, hasta el color macizo de la sección en primer plano. Así la
+   ola tiene flecos en vez de ser una sola mancha. */
 .olas__capa use { fill: var(--ola-color); }
-.olas__capa--2 use { opacity: 0.4; }
-.olas__capa--3 use { opacity: 0.3; }
-.olas__capa--4 use { opacity: 0.2; }
+.olas__capa--1 use { fill: var(--ola-1, var(--ola-color)); opacity: var(--op-1, 1);    }
+.olas__capa--2 use { fill: var(--ola-2, var(--ola-color)); opacity: var(--op-2, 0.4);  }
+.olas__capa--3 use { fill: var(--ola-3, var(--ola-color)); opacity: var(--op-3, 0.3);  }
+.olas__capa--4 use { fill: var(--ola-4, var(--ola-color)); opacity: var(--op-4, 0.2);  }
 
 @media (prefers-reduced-motion: no-preference) {
   .olas__capa--1 { animation: ola-ida    13s linear infinite; }
@@ -642,14 +646,38 @@ a { color: inherit; }
 @keyframes ola-ida    { from { transform: translateX(85px);  } to { transform: translateX(-90px); } }
 @keyframes ola-vuelta { from { transform: translateX(-90px); } to { transform: translateX(85px);  } }
 
-/* Corte entre dos secciones oscuras: la ola se ve apenas más clara */
-.olas--noche  { --ola-fondo: var(--azul-noche); --ola-color: oklch(32% 0.105 277); --ola-alto: clamp(70px, 10vw, 130px); }
+/* Bajo la portada va girada: la masa cuelga desde la foto hacia la
+   sección siguiente, con flecos azules más claros detrás. */
+.olas--noche svg { transform: rotate(180deg); }
+.olas--noche {
+  --ola-fondo: var(--azul-noche);
+  --ola-alto: clamp(70px, 10vw, 130px);
+  --ola-1: oklch(80% 0.062 277); --op-1: 0.18;
+  --ola-2: oklch(60% 0.098 277); --op-2: 0.28;
+  --ola-3: oklch(40% 0.105 276); --op-3: 0.5;
+  --ola-4: oklch(25% 0.082 275); --op-4: 1;
+}
 
-/* De sección oscura a sección clara */
-.olas--a-crema { --ola-fondo: var(--azul-noche); --ola-color: var(--crema); }
+/* Las otras dos suben: la cresta entra en la sección de arriba y la
+   capa de adelante es, maciza, el color de la sección de abajo. */
 
-/* De sección clara a sección oscura */
-.olas--a-noche { --ola-fondo: var(--papel); --ola-color: var(--azul-noche); }
+/* De la noche a la crema: los flecos son de oro */
+.olas--a-crema {
+  --ola-fondo: var(--azul-noche);
+  --ola-1: var(--oro);           --op-1: 0.2;
+  --ola-2: var(--oro-claro);     --op-2: 0.28;
+  --ola-3: oklch(90% 0.028 85);  --op-3: 0.5;
+  --ola-4: var(--crema);         --op-4: 1;
+}
+
+/* Del papel a la noche: los flecos son azules */
+.olas--a-noche {
+  --ola-fondo: var(--papel);
+  --ola-1: oklch(74% 0.075 277); --op-1: 0.2;
+  --ola-2: oklch(54% 0.1 277);   --op-2: 0.3;
+  --ola-3: oklch(33% 0.098 275); --op-3: 0.55;
+  --ola-4: var(--azul-noche);    --op-4: 1;
+}
 
 /* ============================================================
    13. Rotador de salmos
@@ -764,18 +792,36 @@ a { color: inherit; }
 }
 .muro__enlace:hover { gap: 0.8rem; color: var(--verde); }
 
-/* Cinta continua. La animación la crea app.js con la Web Animations
-   API para poder bajarle la velocidad al pasar el mouse sin que el
-   movimiento salte: cambiar animation-duration en CSS sí salta. */
+/* Cinta continua. No se mueve la fila entera: se mueve CADA tarjeta
+   por separado (app.js). La que sale por un lado reaparece por el
+   otro, así no hay salto al volver a empezar y, sobre todo, cada
+   tarjeta recibe su propia capa del navegador: los recuadros de
+   Instagram, que vienen de otro dominio, dejan de avanzar a tirones. */
 .muro__pista {
   position: relative;
   overflow: hidden;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
 }
+.muro__pista.arrastrando { cursor: grabbing; }
+.muro__pista.arrastrando a { pointer-events: none; }
 .marquesina {
   display: flex;
   inline-size: max-content;
   gap: 1rem;
   padding-block: 0.4rem 1rem;
+}
+/* Ya medida, cada tarjeta queda colocada en su sitio y se mueve sola */
+.marquesina.cinta-medida { display: block; inline-size: auto; }
+.marquesina.cinta-medida > * {
+  position: absolute;
+  inset-block-start: var(--pt, 0);
+  inset-inline-start: 0;
+  inline-size: var(--ancho);
+  block-size: var(--alto, auto);
+  margin: 0;
+  backface-visibility: hidden;
   will-change: transform;
 }
 .muro__pista::before, .muro__pista::after {
