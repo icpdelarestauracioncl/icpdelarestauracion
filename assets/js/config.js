@@ -17,7 +17,8 @@ window.CONFIG = {
   },
 
   /* --- Salmos y versículos de la portada --------------- */
-  /* Se van mostrando uno a uno, con una transición suave. */
+  /* Caminan de a uno en tarjetas, en rueda: después del   */
+  /* último vuelve al primero sin que se note el salto.    */
   /* Agrega o quita los que quieras; el orden es el que    */
   /* escribas aquí.                                        */
   versiculos: [
@@ -28,11 +29,19 @@ window.CONFIG = {
     { texto: 'Crea en mí, oh Dios, un corazón limpio, y renueva un espíritu recto dentro de mí.', ref: 'Salmo 51:10' },
     { texto: 'Lámpara es a mis pies tu palabra, y lumbrera a mi camino.', ref: 'Salmo 119:105' },
     { texto: 'Alzaré mis ojos a los montes; ¿de dónde vendrá mi socorro?', ref: 'Salmo 121:1' },
-    { texto: 'Esta es la casa del Señor: entrad por sus puertas con acción de gracias.', ref: 'Salmo 100:4' }
+    { texto: 'Esta es la casa del Señor: entrad por sus puertas con acción de gracias.', ref: 'Salmo 100:4' },
+    { texto: 'Bueno es alabarte, oh Señor, y cantar salmos a tu nombre.', ref: 'Salmo 92:1' },
+    { texto: 'El Señor sana a los quebrantados de corazón, y venda sus heridas.', ref: 'Salmo 147:3' },
+    { texto: 'Mi socorro viene del Señor, que hizo los cielos y la tierra.', ref: 'Salmo 121:2' },
+    { texto: 'Este es el día que hizo el Señor; nos gozaremos y alegraremos en él.', ref: 'Salmo 118:24' },
+    { texto: 'Echa sobre el Señor tu carga, y él te sustentará.', ref: 'Salmo 55:22' },
+    { texto: 'Aunque ande en valle de sombra de muerte, no temeré mal alguno, porque tú estarás conmigo.', ref: 'Salmo 23:4' },
+    { texto: 'Cada mañana se renuevan sus misericordias; grande es su fidelidad.', ref: 'Lamentaciones 3:23' },
+    { texto: 'Dad gracias al Señor, porque él es bueno; porque para siempre es su misericordia.', ref: 'Salmo 136:1' }
   ],
 
   /* Segundos que se muestra cada versículo antes de cambiar */
-  versiculosIntervalo: 3,
+  versiculosIntervalo: 5,
 
   /* --- Datos para transferencia ------------------------ */
   transferencia: {

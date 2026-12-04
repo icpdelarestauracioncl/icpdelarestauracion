@@ -70,7 +70,8 @@
      fundido. Se detiene cuando la pestaña no está a la vista.  */
 
   var salmos = {
-    lista: [], indice: 0, reloj: null, contenedor: null, pasos: null
+    lista: [], indice: 0, reloj: null, contenedor: null, pasos: null,
+    riel: null, volviendo: false
   };
 
   function prepararSalmos() {
@@ -81,10 +82,17 @@
     salmos.lista = (C.versiculos || []).filter(function (v) { return v && v.texto; });
     if (!salmos.lista.length) { salmos.contenedor.hidden = true; if (salmos.pasos) salmos.pasos.hidden = true; return; }
 
+    /* Al final va una COPIA del primero. Así el riel puede seguir
+       caminando hacia adelante después del último y, cuando llega a
+       la copia, vuelve al principio sin animación: como la tarjeta es
+       la misma, el salto no se ve y la rueda parece infinita. */
+    var enRueda = salmos.lista.concat(salmos.lista.length > 1 ? [salmos.lista[0]] : []);
+
     salmos.contenedor.innerHTML =
       '<div class="salmos__riel" id="salmosRiel">' +
-      salmos.lista.map(function (v, n) {
-        return '<blockquote class="salmo" data-activo="' + (n === 0 ? 'true' : 'false') + '">' +
+      enRueda.map(function (v, n) {
+        return '<blockquote class="salmo" data-activo="' + (n === 0 ? 'true' : 'false') + '"' +
+          (n === salmos.lista.length ? ' aria-hidden="true"' : '') + '>' +
           '<div class="salmo__caja">' +
             '<span class="salmo__texto">' + escapar(v.texto) + '</span>' +
             '<cite class="salmo__ref">' + escapar(v.ref || '') + '</cite>' +
@@ -117,7 +125,8 @@
 
   function irASalmo(destino) {
     var piezas = salmos.contenedor.querySelectorAll('.salmo');
-    if (destino === salmos.indice || !piezas.length) return;
+    if (!piezas.length || salmos.volviendo) return;
+    if (destino === salmos.indice) return;
 
     /* el riel camina: una tarjeta entra por un lado y la otra sale por el otro */
     if (salmos.riel) {
@@ -125,21 +134,43 @@
     }
     piezas[salmos.indice].dataset.activo = 'false';
     piezas[destino].dataset.activo = 'true';
-
     salmos.indice = destino;
 
-    if (salmos.pasos) {
-      salmos.pasos.querySelectorAll('[data-ir]').forEach(function (b) {
-        b.dataset.activo = Number(b.dataset.ir) === destino ? 'true' : 'false';
-      });
+    var ultimo = salmos.lista.length;          /* el índice de la copia */
+    marcarPaso(destino === ultimo ? 0 : destino);
+
+    /* Llegamos a la copia del primero: en cuanto la tarjeta termina de
+       entrar, el riel salta al principio con las transiciones apagadas.
+       En pantalla no cambia nada, porque es el mismo versículo. */
+    if (destino === ultimo) {
+      salmos.volviendo = true;
+      setTimeout(function () {
+        salmos.contenedor.classList.add('salmos--salto');
+        salmos.riel.style.transform = 'translate3d(0, 0, 0)';
+        piezas[ultimo].dataset.activo = 'false';
+        piezas[0].dataset.activo = 'true';
+        void salmos.riel.offsetWidth;          /* obliga a repintar ya */
+        salmos.contenedor.classList.remove('salmos--salto');
+        salmos.indice = 0;
+        salmos.volviendo = false;
+      }, 880);                                  /* el riel tarda 820ms */
     }
+  }
+
+  function marcarPaso(n) {
+    if (!salmos.pasos) return;
+    salmos.pasos.querySelectorAll('[data-ir]').forEach(function (b) {
+      b.dataset.activo = Number(b.dataset.ir) === n ? 'true' : 'false';
+    });
   }
 
   function arrancarSalmos() {
     clearInterval(salmos.reloj);
     var cada = Math.max(2.5, Number(C.versiculosIntervalo || 9)) * 1000;
     salmos.reloj = setInterval(function () {
-      irASalmo((salmos.indice + 1) % salmos.lista.length);
+      /* nunca da la vuelta con un módulo: avanza siempre hacia adelante,
+         y la copia del final se encarga de cerrar la rueda */
+      irASalmo(salmos.indice + 1);
     }, cada);
   }
 
@@ -169,26 +200,40 @@
     tipoCuenta: 'Tipo de cuenta', numeroCuenta: 'N.º de cuenta', email: 'Correo'
   };
 
-  function marcarBoton(boton, textoOriginal) {
+  var VISTO =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"' +
+    ' stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<polyline points="20 6 9 17 4 12"/></svg>';
+
+  /* El botón guarda sus dos caras una encima de la otra. Antes el texto
+     saltaba de «Copiar» a «Copiado» de golpe; ahora una sube y se va
+     mientras la otra entra desde abajo. */
+  function vestirBoton(boton) {
+    var pedir = boton.textContent.trim() || 'Copiar';
+    boton.classList.add('copiar--doble');
+    boton.innerHTML =
+      '<span class="copiar__cara copiar__cara--pedir">' + escapar(pedir) + '</span>' +
+      '<span class="copiar__cara copiar__cara--hecho">' + VISTO + 'Copiado</span>';
+    return pedir;
+  }
+
+  function marcarBoton(boton) {
     boton.dataset.copiado = 'true';
-    boton.textContent = 'Copiado';
-    setTimeout(function () {
-      boton.dataset.copiado = 'false';
-      boton.textContent = textoOriginal;
-    }, 1600);
+    clearTimeout(boton._reloj);
+    boton._reloj = setTimeout(function () { boton.dataset.copiado = 'false'; }, 1800);
   }
 
   function prepararCopiado() {
     var t = C.transferencia || {};
 
     document.querySelectorAll('[data-copiar]').forEach(function (boton) {
-      var original = boton.textContent;
+      vestirBoton(boton);
       boton.addEventListener('click', function () {
         var clave = boton.dataset.copiar;
         var valor = t[clave] || '';
         if (!valor) return;
         copiarTexto(valor).then(function () {
-          marcarBoton(boton, original);
+          marcarBoton(boton);
           mostrarAviso(etiquetas[clave] + ' copiado');
         }).catch(function () {
           mostrarAviso('No se pudo copiar. Mantén presionado el texto para copiarlo.', 'error');
@@ -626,11 +671,28 @@
     var resto = cantidad - fotos.length;
     if (resto > 0) html += '<li class="retrato retrato--mas">+' + numero.format(resto) + '</li>';
     lista.innerHTML = html;
+
+    /* llegan de a una, con 75ms entre cada una */
+    Array.prototype.forEach.call(lista.children, function (li, n) {
+      li.style.setProperty('--j', n);
+    });
   }
+
+  var personasVistas = null;
 
   function pintarResumen(r) {
     var k = C.campania || {};
     var personas = r.personas;
+
+    /* Si el número sube con la página ya abierta, es que alguien acaba
+       de aportar: un aro de oro lo cuenta. La primera carga no cuenta,
+       claro, que ahí sube desde cero. */
+    if (cifra && personasVistas !== null && personas > personasVistas) {
+      cifra.dataset.nueva = 'false';
+      void cifra.offsetWidth;            /* reinicia la animación */
+      cifra.dataset.nueva = 'true';
+    }
+    personasVistas = personas;
 
     animarHasta(personas);
 
