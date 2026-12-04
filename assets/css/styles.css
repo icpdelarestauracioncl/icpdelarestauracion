@@ -1171,11 +1171,16 @@ a { color: inherit; }
 }
 
 /* --- 17.5 Aros que salen detrás de la cifra -------------- */
-/* Antes era un solo aro que latía. Ahora son cuatro, desfasados un
-   cuarto de vuelta cada uno: siempre hay uno saliendo y otro
-   apagándose, así el movimiento no se corta nunca. Cada aro tarda
-   9,2s, que es más lento que el latido de antes: tiene que
-   acompañar la cifra, no competir con ella. */
+/* Son dos, y se relevan: cada uno recorre su camino en 9,9s y nace
+   uno cada 9s, así que casi siempre hay exactamente uno en pantalla.
+   Los últimos 0,9s del que se apaga se cruzan con los primeros del
+   que sale, lo justo para que el número nunca quede en blanco.
+   Con cuatro a la vez el número quedaba saturado.
+
+   El truco de los tiempos: la vuelta dura 18s, pero el aro solo se
+   ve en el primer 55% (9,9s); el resto lo pasa invisible, esperando
+   su turno. Como los dos van desfasados media vuelta (9s), el relevo
+   sale solo. */
 .contador__cifra { position: relative; }
 
 .cifra-caja { position: relative; }
@@ -1199,16 +1204,17 @@ a { color: inherit; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .contador__cifra[data-cargando='false'] + .aros .aro {
-    animation: sale-aro 9.2s linear infinite;
+    animation: sale-aro 18s linear infinite;
   }
-  .contador__cifra[data-cargando='false'] + .aros .aro:nth-child(2) { animation-delay: -2.3s; }
-  .contador__cifra[data-cargando='false'] + .aros .aro:nth-child(3) { animation-delay: -4.6s; }
-  .contador__cifra[data-cargando='false'] + .aros .aro:nth-child(4) { animation-delay: -6.9s; }
+  .contador__cifra[data-cargando='false'] + .aros .aro:nth-child(2) { animation-delay: -9s; }
 }
 @keyframes sale-aro {
   0%   { opacity: 0;    transform: scale(0.34); }
-  12%  { opacity: 0.8;  }
-  58%  { opacity: 0.26; }
+  7%   { opacity: 0.8;  }
+  32%  { opacity: 0.26; }
+  55%  { opacity: 0;    transform: scale(2.45); }
+  /* de aquí al final espera invisible: es el hueco que deja pasar
+     al otro aro antes de volver a salir */
   100% { opacity: 0;    transform: scale(2.45); }
 }
 
