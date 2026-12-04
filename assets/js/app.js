@@ -882,17 +882,11 @@
       poner(caja.dataset.abierto !== 'true');
     });
 
-    /* Quien llega aquí desde «Donar por transferencia» viene a buscar
-       los datos: se los abrimos sin que tenga que tocar nada más. */
-    function siVieneADonar() {
-      if (location.hash === '#donar') poner(true);
-    }
-    document.addEventListener('click', function (e) {
-      var a = e.target.closest('a[href="#donar"]');
-      if (a) poner(true);
-    });
-    window.addEventListener('hashchange', siVieneADonar);
-    siVieneADonar();
+    /* Los datos arrancan siempre plegados, incluso llegando desde
+       «Quiero donar»: que se abran solos deja la página distinta
+       según por dónde entraste, y eso confunde más de lo que ayuda.
+       Abrirlos es decisión de quien mira. */
+    poner(false);
   }
 
   /* ---------- el brillo del arco, una sola vez ---------- */

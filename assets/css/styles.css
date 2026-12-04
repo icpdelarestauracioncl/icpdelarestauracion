@@ -1170,22 +1170,46 @@ a { color: inherit; }
   100%    { transform: translateX(340%) skewX(-18deg); }
 }
 
-/* --- 17.5 Aro que late detrás de la cifra ---------------- */
+/* --- 17.5 Aros que salen detrás de la cifra -------------- */
+/* Antes era un solo aro que latía. Ahora son cuatro, desfasados un
+   cuarto de vuelta cada uno: siempre hay uno saliendo y otro
+   apagándose, así el movimiento no se corta nunca. Cada aro tarda
+   9,2s, que es más lento que el latido de antes: tiene que
+   acompañar la cifra, no competir con ella. */
 .contador__cifra { position: relative; }
-.contador__cifra::before {
-  content: '';
+
+.cifra-caja { position: relative; }
+
+.aros {
   position: absolute;
   inset-block-start: 50%; inset-inline-start: 50%;
-  inline-size: 1.35em; block-size: 1.35em;
-  margin: -0.675em 0 0 -0.675em;
-  border-radius: 50%;
-  border: 1px solid oklch(63% 0.117 79 / 0.3);
-  opacity: 0;
+  inline-size: 0; block-size: 0;
   z-index: -1;
   pointer-events: none;
 }
+.aro {
+  position: absolute;
+  inset-block-start: 0; inset-inline-start: 0;
+  inline-size: var(--t-cifra); block-size: var(--t-cifra);
+  margin-block-start: calc(var(--t-cifra) / -2);
+  margin-inline-start: calc(var(--t-cifra) / -2);
+  border-radius: 50%;
+  border: 1px solid oklch(63% 0.117 79 / 0.46);
+  opacity: 0;
+}
 @media (prefers-reduced-motion: no-preference) {
-  .contador__cifra[data-cargando='false']::before { animation: latido 3.8s var(--curva) infinite; }
+  .contador__cifra[data-cargando='false'] + .aros .aro {
+    animation: sale-aro 9.2s linear infinite;
+  }
+  .contador__cifra[data-cargando='false'] + .aros .aro:nth-child(2) { animation-delay: -2.3s; }
+  .contador__cifra[data-cargando='false'] + .aros .aro:nth-child(3) { animation-delay: -4.6s; }
+  .contador__cifra[data-cargando='false'] + .aros .aro:nth-child(4) { animation-delay: -6.9s; }
+}
+@keyframes sale-aro {
+  0%   { opacity: 0;    transform: scale(0.34); }
+  12%  { opacity: 0.8;  }
+  58%  { opacity: 0.26; }
+  100% { opacity: 0;    transform: scale(2.45); }
 }
 
 /* Llegó alguien nuevo mientras la página estaba abierta: un aro de oro
@@ -1210,12 +1234,6 @@ a { color: inherit; }
   from { opacity: 0.85; transform: scale(0.55); }
   to   { opacity: 0;    transform: scale(1.75); }
 }
-@keyframes latido {
-  0%   { opacity: 0;    transform: scale(0.78); }
-  28%  { opacity: 0.85; }
-  100% { opacity: 0;    transform: scale(1.5); }
-}
-
 /* --- 17.6 Filas de la transferencia, escalonadas --------- */
 @media (prefers-reduced-motion: no-preference) {
   .revelar[data-visto='true'] .escalonado > * {

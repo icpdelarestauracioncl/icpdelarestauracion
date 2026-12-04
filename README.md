@@ -6,7 +6,7 @@ Sitio estático (HTML, CSS y JavaScript, sin compilación) con:
 - **Contador público de PERSONAS que han donado** (nunca el monto en dinero), con olas animadas y barra de meta opcional.
 - **Muro de la comunidad**: tarjetas con fotos o videos que se desplazan solas, estilo Instagram.
 - **Menú de celular**: bajo 960px los enlaces se guardan en un panel que abre el botón de tres rayas.
-- **Datos de transferencia plegados**: se abren al tocar el botón, y solos cuando alguien llega desde «Donar por transferencia».
+- **Datos de transferencia plegados**: arrancan siempre cerrados y se abren solo al tocar el botón.
 - **Datos de transferencia** con botón de copiar en cada campo y un "Copiar todos los datos".
 - **Invitación a donar** con un versículo, encima de la tarjeta de datos.
 - **Mapa de Google pequeño en el pie**, con la dirección; al tocarlo abre Google Maps.

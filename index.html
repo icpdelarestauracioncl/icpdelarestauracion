@@ -47,9 +47,9 @@
       </span>
     </a>
     <nav class="nav" aria-label="Principal">
-      <a class="nav__enlace" href="#recaudado">Lo recaudado</a>
-      <a class="nav__enlace" href="#donar">Cómo donar</a>
+      <a class="nav__enlace" href="#recaudado">Donaciones</a>
       <a class="nav__enlace" href="#muro">Comunidad</a>
+      <a class="nav__enlace" href="#redes">Redes</a>
       <a class="nav__enlace nav__enlace--cta boton boton--oro" href="#donar">Quiero donar</a>
       <!-- En el celular los tres primeros enlaces se esconden aquí dentro.
            El panel lo arma app.js copiándolos, para no escribirlos dos veces. -->
@@ -103,10 +103,17 @@
   <section class="contador" id="recaudado">
     <div class="contenedor contador__interior revelar">
       <p class="seccion__kicker">Transparencia</p>
-      <h2 class="contador__titulo" data-palabras data-campo="campaniaTitulo">Lo recaudado hasta hoy</h2>
+      <h2 class="contador__titulo" data-palabras data-campo="campaniaTitulo">Personas que ya han donado</h2>
       <p class="contador__bajada" data-campo="campaniaDescripcion">Cada donación queda registrada aquí. Gracias por sostener esta obra.</p>
 
-      <p class="contador__cifra" id="cifra" data-cargando="true" aria-live="polite" aria-atomic="true">0</p>
+      <!-- Los aros van fuera del párrafo de la cifra: app.js reescribe ese
+           texto en cada actualización y se los llevaría por delante. -->
+      <div class="cifra-caja">
+        <p class="contador__cifra" id="cifra" data-cargando="true" aria-live="polite" aria-atomic="true">0</p>
+        <span class="aros" aria-hidden="true">
+          <i class="aro"></i><i class="aro"></i><i class="aro"></i><i class="aro"></i>
+        </span>
+      </div>
       <span class="contador__unidad" id="cifraUnidad">personas</span>
 
 
@@ -294,7 +301,7 @@
       </div>
     </div>
     <nav class="pie__enlaces" aria-label="Pie de página">
-      <a href="#recaudado">Lo recaudado</a>
+      <a href="#recaudado">Donaciones</a>
       <a href="#donar">Cómo donar</a>
       <a href="admin.html">Administración</a>
     </nav>
