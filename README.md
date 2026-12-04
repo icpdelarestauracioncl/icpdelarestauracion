@@ -3,13 +3,14 @@
 Sitio estático (HTML, CSS y JavaScript, sin compilación) con:
 
 - **Portada** con el emblema, la foto de la comunidad y un **rotador de salmos** que va cambiando solo.
-- **Contador público de PERSONAS que han donado** (nunca el monto en dinero), con olas animadas, una fila de puntos de oro (uno por persona) y barra de meta opcional.
+- **Contador público de PERSONAS que han donado** (nunca el monto en dinero), con olas animadas y barra de meta opcional.
 - **Muro de la comunidad**: tarjetas con fotos o videos que se desplazan solas, estilo Instagram.
 - **Menú de celular**: bajo 960px los enlaces se guardan en un panel que abre el botón de tres rayas.
 - **Datos de transferencia plegados**: se abren al tocar el botón, y solos cuando alguien llega desde «Donar por transferencia».
 - **Datos de transferencia** con botón de copiar en cada campo y un "Copiar todos los datos".
 - **Invitación a donar** con un versículo, encima de la tarjeta de datos.
-- **Mapa de Google** con la dirección de la iglesia; al tocarlo abre Google Maps.
+- **Mapa de Google pequeño en el pie**, con la dirección; al tocarlo abre Google Maps.
+- **Filetes de oro** en los cambios de sección, para que el corte entre una y otra no quede vacío.
 - **Panel de administración** (`admin.html`) para registrar donaciones, corregir montos y fijar la meta.
 - **Redes sociales** de la iglesia.
 
@@ -296,7 +297,7 @@ Todo lo editable está en `assets/js/config.js`:
 | RUT, banco, cuenta, correo | `transferencia` |
 | Título y texto del contador | `campania` |
 | Mensaje que invita a donar y su versículo | `invitacion` |
-| Dirección del mapa (calle, comuna, nota) | `lugar` |
+| Dirección del mapa del pie (calle, comuna) | `lugar` |
 | Redes sociales (deja `url: ''` para ocultar una) | `redes` |
 | Conexión a Supabase | `supabase` |
 

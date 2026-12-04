@@ -86,39 +86,30 @@
     }
   }
 
-  /* ---------- dónde estamos ----------
+  /* ---------- dónde estamos (en el pie) ----------
      El mapa se arma con la dirección de config.js: el iframe la
-     muestra y la capa de encima abre Google Maps en ella. Si no hay
-     dirección, la sección entera se esconde. */
+     muestra y la capa de encima abre Google Maps en ella. Sin
+     dirección, el bloque entero no aparece. */
 
   function pintarLugar() {
     var l = C.lugar || {};
-    var seccion = document.getElementById('lugar');
-    if (!seccion) return;
+    var caja = document.getElementById('pieLugar');
+    if (!caja) return;
 
-    if (!l.direccion) { seccion.hidden = true; return; }
-
-    var titulo = document.getElementById('lugarTitulo');
-    if (titulo && l.titulo) titulo.textContent = l.titulo;
+    if (!l.direccion) { caja.hidden = true; return; }
 
     var completa = [l.direccion, l.comuna, 'Chile'].filter(Boolean).join(', ');
-    var visible = [l.direccion, l.comuna].filter(Boolean).join(' · ');
+    var visible = [l.direccion, l.comuna].filter(Boolean).join(', ');
 
     var dir = document.getElementById('lugarDireccion');
-    if (dir) {
-      dir.textContent = visible;
-      if (l.nota) {
-        var nota = document.createElement('span');
-        nota.className = 'lugar__nota';
-        nota.textContent = l.nota;
-        dir.after(nota);
-      }
-    }
+    if (dir) dir.textContent = visible;
 
     var marco = document.getElementById('lugarMarco');
     if (marco) {
+      /* iwloc= vacío apaga la tarjeta que Google abre sobre el mapa:
+         en un mapa de este porte la taparía entera. */
       marco.src = 'https://www.google.com/maps?q=' + encodeURIComponent(completa) +
-                  '&z=16&hl=es&output=embed';
+                  '&z=16&hl=es&iwloc=&output=embed';
       marco.title = 'Mapa de ' + visible;
     }
 
@@ -127,6 +118,8 @@
       enlace.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(completa);
       enlace.setAttribute('aria-label', 'Abrir ' + visible + ' en Google Maps');
     }
+
+    caja.hidden = false;
   }
 
   /* ---------- salmos rotativos ----------
@@ -720,43 +713,6 @@
     requestAnimationFrame(paso);
   }
 
-  /* Un punto de oro por cada persona que donó. Antes aquí iban
-     fotos sacadas de las publicaciones, que no eran de quienes
-     donaron; un punto no afirma nada que no sea cierto. */
-  var TOPE_MARCAS = 12;
-
-  function pintarMarcas(cantidad) {
-    var lista = document.getElementById('marcas');
-    var nota = document.getElementById('marcasNota');
-    if (!lista) return;
-
-    if (!cantidad) {
-      lista.innerHTML = '';
-      if (nota) nota.hidden = true;
-      return;
-    }
-
-    var puntos = Math.min(cantidad, TOPE_MARCAS);
-    var html = '';
-    for (var i = 0; i < puntos; i++) html += '<li class="marca"></li>';
-    if (cantidad > TOPE_MARCAS) {
-      html += '<li class="marca marca--mas">+' + numero.format(cantidad - TOPE_MARCAS) + '</li>';
-    }
-    lista.innerHTML = html;
-
-    /* llegan de a uno, con 55ms entre cada uno */
-    Array.prototype.forEach.call(lista.children, function (li, n) {
-      li.style.setProperty('--j', n);
-    });
-
-    if (nota) {
-      nota.textContent = cantidad === 1
-        ? 'Un punto, una persona'
-        : 'Cada punto es una persona que ya donó';
-      nota.hidden = false;
-    }
-  }
-
   var personasVistas = null;
 
   function pintarResumen(r) {
@@ -782,8 +738,6 @@
         : (k.palabraPlural || 'personas');
     }
 
-    pintarMarcas(personas);
-
     var bloque = document.getElementById('bloqueProgreso');
     if (bloque) {
       if (r.meta > 0) {
@@ -805,8 +759,8 @@
     window.Datos.obtenerResumen().then(pintarResumen).catch(function (e) {
       console.error(e);
       if (cifra) { cifra.dataset.cargando = 'false'; cifra.textContent = '0'; }
-      var nota = document.getElementById('marcasNota');
-      if (nota) { nota.textContent = 'No se pudo cargar el contador'; nota.hidden = false; }
+      var unidad = document.getElementById('cifraUnidad');
+      if (unidad) unidad.textContent = 'no se pudo cargar el contador';
     });
   }
 

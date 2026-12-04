@@ -140,15 +140,14 @@ window.CONFIG = {
     { nombre: 'WhatsApp',  url: '',                                                icono: 'whatsapp'  }
   ],
 
-  /* --- Dónde estamos ------------------------------------ */
-  /* La dirección se muestra en pantalla y, al tocar el     */
-  /* mapa, se abre Google Maps con ella. Si cambias la      */
-  /* dirección, no hay nada más que tocar.                 */
+  /* --- Dónde estamos (el mapa del pie) ------------------ */
+  /* La dirección se escribe debajo del mapa y, al tocarlo, */
+  /* se abre Google Maps con ella. Si cambias la dirección, */
+  /* no hay nada más que tocar. Déjala vacía ('') y el     */
+  /* mapa desaparece del pie.                              */
   lugar: {
-    titulo: 'Te esperamos en la casa',
     direccion: 'Ismael Tocornal 8224',
-    comuna: 'San Ramón, Santiago',
-    nota: 'Las puertas están abiertas para ti y para tu familia.'
+    comuna: 'San Ramón, Santiago'
   },
 
   /* --- Supabase ----------------------------------------- */

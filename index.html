@@ -109,11 +109,6 @@
       <p class="contador__cifra" id="cifra" data-cargando="true" aria-live="polite" aria-atomic="true">0</p>
       <span class="contador__unidad" id="cifraUnidad">personas</span>
 
-      <!-- Un punto de oro por cada persona. Antes aquí había caras
-           sacadas de las publicaciones, que no eran de quienes donaron:
-           un punto no dice nada que no sea cierto. -->
-      <ul class="marcas" id="marcas" aria-hidden="true"></ul>
-      <p class="marcas__nota" id="marcasNota" hidden>Cada punto es una persona que ya donó</p>
 
       <div class="progreso" id="bloqueProgreso" hidden>
         <div class="progreso__pista" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Avance de la meta">
@@ -232,6 +227,14 @@
     </div>
   </section>
 
+  <!-- Cambio de sección: antes era un hueco en blanco. El filete lo
+       cierra y, de paso, funde un color de fondo con el otro. -->
+  <div class="filete revelar filete--crema-papel" aria-hidden="true">
+    <span class="filete__linea"></span>
+    <svg class="filete__rombo" viewBox="0 0 24 24"><path d="M12 1.4 14.95 9.05 22.6 12 14.95 14.95 12 22.6 9.05 14.95 1.4 12 9.05 9.05Z"/></svg>
+    <span class="filete__linea"></span>
+  </div>
+
   <!-- ============ Muro de publicaciones ============ -->
   <section class="muro" id="muro">
     <div class="muro__encabezado revelar">
@@ -250,6 +253,14 @@
     </div>
   </section>
 
+  <!-- Cambio de sección: antes era un hueco en blanco. El filete lo
+       cierra y, de paso, funde un color de fondo con el otro. -->
+  <div class="filete revelar filete--papel" aria-hidden="true">
+    <span class="filete__linea"></span>
+    <svg class="filete__rombo" viewBox="0 0 24 24"><path d="M12 1.4 14.95 9.05 22.6 12 14.95 14.95 12 22.6 9.05 14.95 1.4 12 9.05 9.05Z"/></svg>
+    <span class="filete__linea"></span>
+  </div>
+
   <!-- ============ Redes ============ -->
   <section class="redes" id="redes">
     <div class="contenedor redes__interior revelar">
@@ -257,29 +268,6 @@
       <h2 class="redes__titulo" data-palabras>Caminemos juntos durante la semana</h2>
       <p class="redes__bajada">Prédicas, avisos y la vida de la congregación, también en nuestras redes.</p>
       <ul class="redes__lista" id="listaRedes"></ul>
-    </div>
-  </section>
-
-  <!-- ============ Dónde estamos ============ -->
-  <section class="lugar" id="lugar">
-    <div class="contenedor lugar__interior revelar">
-      <p class="seccion__kicker">Dónde estamos</p>
-      <h2 class="lugar__titulo" data-palabras id="lugarTitulo">Te esperamos en la casa</h2>
-      <p class="lugar__direccion" id="lugarDireccion"></p>
-
-      <!-- El mapa va debajo de una capa que se lleva el clic: así abre
-           Google Maps en la dirección y, de paso, el mapa no se roba el
-           desplazamiento del dedo en el celular. -->
-      <div class="lugar__mapa">
-        <iframe id="lugarMarco" title="Mapa del lugar donde se reúne la iglesia"
-                loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-        <a class="lugar__capa" id="lugarEnlace" target="_blank" rel="noopener noreferrer">
-          <span class="lugar__abrir">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-            Cómo llegar
-          </span>
-        </a>
-      </div>
     </div>
   </section>
 
@@ -310,6 +298,21 @@
       <a href="#donar">Cómo donar</a>
       <a href="admin.html">Administración</a>
     </nav>
+
+    <!-- Dónde estamos. El mapa va debajo de una capa que se lleva el
+         clic: así abre Google Maps en la dirección y, de paso, no se
+         roba el desplazamiento del dedo en el celular. -->
+    <div class="pie__lugar" id="pieLugar" hidden>
+      <a class="pie__mapa" id="lugarEnlace" target="_blank" rel="noopener noreferrer">
+        <iframe id="lugarMarco" title="Mapa del lugar donde se reúne la iglesia"
+                loading="lazy" referrerpolicy="no-referrer-when-downgrade" tabindex="-1"></iframe>
+        <span class="pie__capa"></span>
+      </a>
+      <p class="pie__direccion">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span id="lugarDireccion"></span>
+      </p>
+    </div>
   </div>
 </footer>
 

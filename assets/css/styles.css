@@ -482,7 +482,7 @@ a { color: inherit; }
 
 /* --- 7. Transferencia ------------------------------------ */
 /* arriba lleva menos aire: el arco ya hace de respiro */
-.donar { padding-block: clamp(1.6rem, 3.4vw, 3.2rem) var(--seccion); background: var(--crema); }
+.donar { padding-block: clamp(1.6rem, 3.4vw, 3.2rem) calc(var(--seccion) * 0.55); background: var(--crema); }
 .donar__encabezado { text-align: center; margin-block-end: clamp(2.2rem, 5vw, 3.4rem); }
 .donar__titulo {
   font-size: var(--t-xl);
@@ -631,7 +631,8 @@ a { color: inherit; }
 /* --- 8. Redes -------------------------------------------- */
 /* menos aire muerto: antes sumaban dos secciones enteras de relleno
    con una rayita flotando en medio */
-.redes { padding-block: clamp(2.6rem, 5vw, 4.4rem) calc(var(--seccion) * 0.7); background: var(--papel); border-block-start: 1px solid var(--linea); }
+/* sin raya arriba: ahora ese corte lo marca el filete */
+.redes { padding-block: clamp(1.6rem, 3.4vw, 2.8rem) calc(var(--seccion) * 0.7); background: var(--papel); }
 .redes__interior { text-align: center; }
 .redes__titulo { font-size: var(--t-lg); font-weight: 500; color: var(--azul-prof); margin-block: 0.7rem 0.6rem; }
 .redes__bajada { font-size: var(--t-sm); color: var(--tinta-suave); max-inline-size: 46ch; margin-inline: auto; }
@@ -797,8 +798,8 @@ a { color: inherit; }
 
 /* Del papel a la noche: los flecos son azules */
 .olas--a-noche {
-  /* el mismo crema de la sección de arriba: si no, se ve la raya */
-  --ola-fondo: var(--crema);
+  /* el mismo papel de la sección de arriba: si no, se ve la raya */
+  --ola-fondo: var(--papel);
   --ola-1: oklch(74% 0.075 277); --op-1: 0.2;
   --ola-2: oklch(54% 0.1 277);   --op-2: 0.3;
   --ola-3: oklch(33% 0.098 275); --op-3: 0.55;
@@ -894,7 +895,7 @@ a { color: inherit; }
    14. Muro de publicaciones (marquee continuo)
    ============================================================ */
 .muro {
-  padding-block: var(--seccion) clamp(2rem, 4vw, 3.4rem);
+  padding-block: calc(var(--seccion) * 0.5) clamp(2rem, 4vw, 3.4rem);
   background: var(--papel);
   overflow: hidden;
 }
@@ -1080,52 +1081,6 @@ a { color: inherit; }
   color: oklch(97.5% 0.011 85 / 0.72);
   margin-block-start: 0.6rem;
 }
-/* Un punto por persona. Nada de caras: las que había antes salían de
-   las publicaciones y no eran de quienes donaron. Un punto no dice
-   nada que no sea cierto, y la fila sigue contando la misma historia. */
-.marcas {
-  display: flex; flex-wrap: wrap;
-  justify-content: center; align-items: center;
-  gap: 0.55rem;
-  margin-block-start: clamp(1.5rem, 3vw, 2.1rem);
-  padding: 0; list-style: none;
-}
-.marca {
-  inline-size: 11px; block-size: 11px;
-  border-radius: 50%;
-  background: linear-gradient(145deg, oklch(84% 0.1 84), var(--oro));
-  box-shadow: 0 0 0 1px oklch(63% 0.117 79 / 0.3),
-              0 0 10px -2px oklch(76% 0.118 82 / 0.55);
-}
-.marca--mas {
-  inline-size: auto; block-size: auto;
-  padding: 0.12rem 0.5rem;
-  border-radius: 999px;
-  background: none;
-  box-shadow: inset 0 0 0 1px oklch(63% 0.117 79 / 0.45);
-  color: oklch(84% 0.1 84);
-  font-size: 0.72rem; font-weight: 600;
-  letter-spacing: 0.02em;
-  font-variant-numeric: tabular-nums;
-}
-.marcas__nota {
-  text-align: center;
-  margin-block-start: 0.85rem;
-  font-size: var(--t-xs);
-  letter-spacing: 0.06em;
-  color: oklch(97.5% 0.011 85 / 0.46);
-}
-.marcas__nota[hidden] { display: none; }
-/* Llegan de a uno, no todos de golpe: cada punto es una persona, y
-   contarlos de uno en uno cuenta mejor esa historia. */
-@media (prefers-reduced-motion: no-preference) {
-  .marcas li { animation: llega-marca 460ms var(--sale) backwards; animation-delay: calc(var(--j, 0) * 55ms); }
-}
-@keyframes llega-marca {
-  from { opacity: 0; transform: scale(0.3); }
-  to   { opacity: 1; transform: none; }
-}
-
 /* ============================================================
    17. Vida: detalles en movimiento
    Regla de oro: sólo transform y opacity (corren en el
@@ -1396,84 +1351,95 @@ a { color: inherit; }
 }
 
 /* ============================================================
-   20. Dónde estamos
+   20. Dónde estamos (en el pie)
    ============================================================ */
-.lugar {
-  padding-block: calc(var(--seccion) * 0.72) calc(var(--seccion) * 0.85);
-  background: var(--crema);
-  border-block-start: 1px solid var(--linea);
-}
-.lugar[hidden] { display: none; }
-.lugar__interior { text-align: center; }
-.lugar__titulo {
-  font-size: var(--t-lg);
-  font-weight: 500;
-  letter-spacing: -0.015em;
-  margin-block: 0.7rem 0.7rem;
-  color: var(--tinta);
-}
-.lugar__direccion {
-  margin: 0;
-  font-size: var(--t-sm);
-  color: var(--tinta);
-  font-weight: 500;
-}
-.lugar__nota {
-  display: block;
-  margin-block-start: 0.35rem;
-  font-size: var(--t-xs);
-  color: var(--tinta-suave);
-  font-weight: 400;
-}
+.pie__lugar { display: grid; gap: 0.55rem; justify-items: start; }
+.pie__lugar[hidden] { display: none; }
 
 /* El mapa vive debajo de una capa que se lleva el clic. Dos razones:
    abre Google Maps en la dirección, y el mapa no se roba el
    desplazamiento del dedo en el celular. */
-.lugar__mapa {
-  position: relative;
-  max-inline-size: 640px;
-  margin: clamp(1.4rem, 3vw, 2rem) auto 0;
-  aspect-ratio: 16 / 10;
-  border-radius: 16px;
+.pie__mapa {
+  position: relative; display: block;
+  inline-size: 190px; block-size: 108px;
+  border-radius: 10px;
   overflow: hidden;
-  border: 1px solid var(--linea);
-  box-shadow: 0 18px 44px -30px oklch(14% 0.05 275 / 0.45);
-  background: var(--papel);
+  border: 1px solid oklch(97.5% 0.011 85 / 0.14);
+  box-shadow: 0 8px 20px -14px oklch(8% 0.03 275);
+  transition: transform 220ms var(--sale), border-color 220ms var(--sale);
 }
-@media (max-width: 560px) { .lugar__mapa { aspect-ratio: 4 / 3; } }
-
-.lugar__mapa iframe {
-  display: block;
-  inline-size: 100%; block-size: 100%;
+.pie__mapa iframe {
+  display: block; inline-size: 100%; block-size: 100%;
   border: 0;
-  filter: saturate(0.9);
+  /* el mapa es un detalle del pie, no la estrella: apagado encaja
+     mejor con el azul de noche y no se come la vista */
+  filter: saturate(0.72) brightness(0.94);
+  pointer-events: none;
 }
-
-.lugar__capa {
-  position: absolute; inset: 0;
-  display: flex; align-items: flex-end; justify-content: center;
-  padding-block-end: 0.95rem;
-  text-decoration: none;
-  background: linear-gradient(to top, oklch(14% 0.05 275 / 0.3) 0%, oklch(14% 0.05 275 / 0) 42%);
-  transition: background var(--vel) var(--mueve);
-}
-.lugar__abrir {
-  display: inline-flex; align-items: center; gap: 0.4rem;
-  padding: 0.52rem 1rem;
-  border-radius: 999px;
-  background: var(--papel);
-  color: var(--tinta);
-  font-size: var(--t-xs);
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  box-shadow: 0 6px 18px -8px oklch(14% 0.05 275 / 0.55);
-  transition: transform 180ms var(--sale), box-shadow 180ms var(--sale);
-}
-.lugar__abrir svg { inline-size: 14px; block-size: 14px; color: oklch(55% 0.09 79); }
+.pie__capa { position: absolute; inset: 0; }
 
 @media (hover: hover) and (pointer: fine) {
-  .lugar__capa:hover { background: linear-gradient(to top, oklch(14% 0.05 275 / 0.42) 0%, oklch(14% 0.05 275 / 0.04) 55%); }
-  .lugar__capa:hover .lugar__abrir { transform: translateY(-3px); box-shadow: 0 12px 26px -10px oklch(14% 0.05 275 / 0.6); }
+  .pie__mapa:hover { transform: translateY(-2px); border-color: oklch(63% 0.117 79 / 0.55); }
+  .pie__mapa:hover iframe { filter: saturate(0.95) brightness(1); }
 }
-.lugar__capa:active .lugar__abrir { transform: scale(0.96); }
-.lugar__capa:focus-visible { outline: 3px solid var(--oro); outline-offset: 3px; }
+.pie__mapa:active { transform: scale(0.98); }
+.pie__mapa:focus-visible { outline: 3px solid var(--oro); outline-offset: 3px; }
+
+.pie__direccion {
+  display: flex; align-items: center; gap: 0.38rem;
+  margin: 0;
+  font-size: var(--t-xs);
+  line-height: 1.4;
+  color: oklch(97.5% 0.011 85 / 0.62);
+}
+.pie__direccion svg { inline-size: 13px; block-size: 13px; flex: none; color: var(--oro); }
+
+/* ============================================================
+   21. Filete entre secciones
+   El cambio de sección era un hueco en blanco. Esto lo cierra:
+   dos hilos de oro que se abren desde el centro y un rombo al
+   medio. De paso el fondo funde un color con el otro, así no
+   se ve el corte entre el crema y el papel.
+   ============================================================ */
+.filete {
+  display: flex; align-items: center; justify-content: center;
+  gap: clamp(0.8rem, 2vw, 1.3rem);
+  padding-block: clamp(1.5rem, 3.2vw, 2.4rem);
+  padding-inline: clamp(1rem, 5vw, 3rem);
+  pointer-events: none;
+}
+.filete--crema-papel { background: linear-gradient(to bottom, var(--crema), var(--papel)); }
+.filete--papel { background: var(--papel); }
+
+.filete__linea {
+  block-size: 1px;
+  inline-size: min(28vw, 240px);
+  background: linear-gradient(to right, transparent, oklch(63% 0.117 79 / 0.45));
+}
+.filete__linea:last-child { background: linear-gradient(to left, transparent, oklch(63% 0.117 79 / 0.45)); }
+
+.filete__rombo {
+  inline-size: clamp(12px, 1.5vw, 16px);
+  block-size: auto;
+  flex: none;
+  fill: var(--oro);
+}
+
+/* El filete no se desliza entero como el resto: se abre desde el
+   centro, que es lo que hace un filete. */
+.filete.revelar { opacity: 1; translate: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .filete .filete__linea {
+    transform: scaleX(0.12); opacity: 0;
+    transition: transform 900ms var(--mueve), opacity 520ms var(--sale);
+  }
+  .filete .filete__linea:first-child { transform-origin: right center; }
+  .filete .filete__linea:last-child  { transform-origin: left center; }
+  .filete .filete__rombo {
+    opacity: 0; transform: rotate(-120deg) scale(0.3);
+    transition: opacity 520ms var(--sale) 160ms, transform 720ms var(--sale) 160ms;
+  }
+  .filete[data-visto='true'] .filete__linea { transform: none; opacity: 1; }
+  .filete[data-visto='true'] .filete__rombo { opacity: 1; transform: none; }
+}
+
