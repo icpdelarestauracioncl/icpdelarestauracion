@@ -14,6 +14,19 @@
 
   var numero = new Intl.NumberFormat('es-CL', { maximumFractionDigits: 0 });
 
+  /* 6 de 60.000 es 0,01%, no 0%. Redondear a entero borraba a las
+     personas que ya donaron, que es justo lo contrario de lo que el
+     contador quiere contar. Se usan los decimales que hagan falta
+     para que la cifra no quede en cero, hasta dos. */
+  function porcentajeLegible(p) {
+    var decimales = p >= 10 ? 0 : (p >= 1 ? 1 : 2);
+    if (p > 0 && p < 0.005) return 'menos de 0,01%';
+    return new Intl.NumberFormat('es-CL', {
+      minimumFractionDigits: decimales,
+      maximumFractionDigits: decimales
+    }).format(p) + '%';
+  }
+
   function escapar(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -742,11 +755,11 @@
     if (bloque) {
       if (r.meta > 0) {
         bloque.hidden = false;
-        var pct = Math.min(100, Math.round((personas / r.meta) * 100));
-        document.getElementById('barraProgreso').style.inlineSize = pct + '%';
-        document.getElementById('progresoPct').textContent = pct + '% de la meta';
+        var pct = Math.min(100, (personas / r.meta) * 100);
+        document.getElementById('barraProgreso').style.inlineSize = pct.toFixed(3) + '%';
+        document.getElementById('progresoPct').textContent = porcentajeLegible(pct) + ' de la meta';
         document.getElementById('progresoMeta').textContent = numero.format(r.meta) + ' ' + (k.palabraPlural || 'personas');
-        bloque.querySelector('[role="progressbar"]').setAttribute('aria-valuenow', String(pct));
+        bloque.querySelector('[role="progressbar"]').setAttribute('aria-valuenow', String(Math.round(pct)));
 
         /* Lo primero que se lee no es el porcentaje sino cuántas
            faltan: es la cifra que mueve a alguien a donar. */

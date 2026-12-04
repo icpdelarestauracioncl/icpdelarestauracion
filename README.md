@@ -217,10 +217,12 @@ Entra a `https://tu-dominio.cl/admin.html` con el correo y la contraseña
 del administrador.
 
 - **Registrar movimiento:** indica cuántas **personas** donaron (con los
-  botones `−` y `+`, o escribiendo el número). El **monto es opcional** y
-  solo sirve para el control interno. Agrega un detalle y la fecha.
-- **Corregir un error:** registra un número **negativo** de personas (por
-  ejemplo `-2`), o elimina el movimiento desde el historial.
+  botones `−` y `+`, o escribiendo el número) y el **monto en pesos**, que
+  es **obligatorio**: no se publica nunca, solo queda en el control interno
+  del panel. Agrega un detalle y la fecha.
+- **Corregir un error:** registra un número **negativo** de personas y de
+  monto (por ejemplo `-2` y `-50.000`), o elimina el movimiento desde el
+  historial.
 - **Meta de personas:** si pones un número mayor a 0, la portada dice
   **cuántas faltan** («Faltan 59.995 personas para llegar a 60.000») y
   muestra la barra de avance, siempre **en personas**, nunca en pesos.

@@ -293,8 +293,18 @@
       if (isNaN(personas)) personas = 0;
       if (isNaN(monto)) monto = 0;
 
-      if (personas === 0 && monto === 0) {
-        mostrarError($('#errorMovimiento'), 'Escribe al menos la cantidad de personas, o un monto.');
+      /* El monto es obligatorio: sin él el registro interno queda
+         cojo y después no hay manera de saber cuánto entró ese día.
+         En la portada nunca se publica, solo se guarda aquí. */
+      if (monto === 0) {
+        mostrarError($('#errorMovimiento'), 'Escribe el monto en pesos. Es obligatorio, aunque no se publique.');
+        $('#monto').focus();
+        $('#monto').select();
+        return;
+      }
+
+      if (personas === 0) {
+        mostrarError($('#errorMovimiento'), 'Escribe cuántas personas donaron.');
         $('#personas').focus();
         return;
       }
@@ -313,9 +323,8 @@
         $('#monto').value = '';
         $('#detalle').value = '';
         $('#fecha').value = hoy();
-        var resumen = personas !== 0
-          ? (personas > 0 ? '+' + miles.format(personas) + (personas === 1 ? ' persona' : ' personas') : miles.format(personas) + ' personas')
-          : enPesos(monto);
+        var resumen = (personas > 0 ? '+' : '') + miles.format(personas) +
+          (Math.abs(personas) === 1 ? ' persona' : ' personas');
         mostrarAviso('Registrado: ' + resumen);
         return refrescar();
       }).catch(function (err) {
@@ -385,8 +394,27 @@
     });
   }
 
+  /* ---------- que no se pueda agrandar con los dedos ----------
+     El <meta viewport> y el touch-action del css bastan en Android,
+     pero el Safari del iPhone los ignora mientras el panel se ve en
+     el navegador (los respeta cuando está instalado como aplicación).
+     Estas dos cosas tapan ese hueco: los gestos de zoom propios de
+     Safari y el arrastre con dos dedos. El doble toque ya lo frena
+     el touch-action. No se toca el zoom del sistema (Ajustes >
+     Accesibilidad), que es el que de verdad necesita quien ve poco. */
+  function prepararSinZoom() {
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (gesto) {
+      document.addEventListener(gesto, function (e) { e.preventDefault(); });
+    });
+
+    document.addEventListener('touchmove', function (e) {
+      if (e.touches.length > 1) e.preventDefault();
+    }, { passive: false });
+  }
+
   /* ---------- arranque ---------- */
 
+  prepararSinZoom();
   prepararAcceso();
   prepararFormularios();
   prepararHoja();

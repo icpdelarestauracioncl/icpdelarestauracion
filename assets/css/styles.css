@@ -473,6 +473,10 @@ a { color: inherit; }
 }
 .progreso__faltan[data-lograda='true'] { color: var(--oro-claro); }
 
+/* Con 6 de 60.000 la barra mediría cero píxeles. El mínimo deja ver
+   que algo empezó; la cifra exacta va escrita al lado. */
+.progreso__barra[style*='%']:not([style*='inline-size: 0%']) { min-inline-size: 10px; }
+
 .progreso__pista {
   block-size: 9px;
   border-radius: 99px;
@@ -1198,16 +1202,16 @@ a { color: inherit; }
 }
 
 /* --- 17.5 Aros que salen detrás de la cifra -------------- */
-/* Son dos, y se relevan: cada uno recorre su camino en 9,9s y nace
-   uno cada 9s, así que casi siempre hay exactamente uno en pantalla.
-   Los últimos 0,9s del que se apaga se cruzan con los primeros del
-   que sale, lo justo para que el número nunca quede en blanco.
-   Con cuatro a la vez el número quedaba saturado.
+/* Son tres y se solapan: cada uno recorre su camino en 11,9s y nace
+   uno cada 6s, así que en todo momento hay dos a la vista — uno ya
+   abierto y otro saliendo del número. Con cuatro quedaba saturado y
+   con un solo aro a la vez no se notaba que iban saliendo.
 
    El truco de los tiempos: la vuelta dura 18s, pero el aro solo se
-   ve en el primer 55% (9,9s); el resto lo pasa invisible, esperando
-   su turno. Como los dos van desfasados media vuelta (9s), el relevo
-   sale solo. */
+   ve en el primer 72% (12,96s); el resto lo pasa invisible, esperando
+   su turno. Como los tres van desfasados un tercio de vuelta (6s) y
+   12,96 es más del doble de 6, nunca baja de dos a la vista, ni
+   siquiera en el instante del relevo. */
 .contador__cifra { position: relative; }
 
 .cifra-caja { position: relative; }
@@ -1233,16 +1237,17 @@ a { color: inherit; }
   .contador__cifra[data-cargando='false'] + .aros .aro {
     animation: sale-aro 18s linear infinite;
   }
-  .contador__cifra[data-cargando='false'] + .aros .aro:nth-child(2) { animation-delay: -9s; }
+  .contador__cifra[data-cargando='false'] + .aros .aro:nth-child(2) { animation-delay: -6s; }
+  .contador__cifra[data-cargando='false'] + .aros .aro:nth-child(3) { animation-delay: -12s; }
 }
 @keyframes sale-aro {
   0%   { opacity: 0;    transform: scale(0.34); }
-  7%   { opacity: 0.8;  }
-  32%  { opacity: 0.26; }
-  55%  { opacity: 0;    transform: scale(2.45); }
+  8%   { opacity: 0.75; }
+  38%  { opacity: 0.28; }
+  72%  { opacity: 0;    transform: scale(2.5); }
   /* de aquí al final espera invisible: es el hueco que deja pasar
-     al otro aro antes de volver a salir */
-  100% { opacity: 0;    transform: scale(2.45); }
+     a los otros aros antes de volver a salir */
+  100% { opacity: 0;    transform: scale(2.5); }
 }
 
 /* Llegó alguien nuevo mientras la página estaba abierta: un aro de oro

@@ -3,19 +3,24 @@
    ============================================================ */
 
 /* --- 0. Que se porte como aplicación, no como página ------
-   El zoom ya está apagado en el <meta viewport>, pero eso solo
-   cubre el de dos dedos. Lo de aquí apaga el del doble toque
-   (touch-action), el rebote al llegar al final (overscroll), el
-   destello gris al tocar un botón (tap-highlight) y el reajuste
+   El zoom se apaga en tres sitios a la vez, porque ninguno alcanza
+   por sí solo: el <meta viewport>, el touch-action de aquí y, para
+   el Safari del iPhone, que ignora los dos anteriores mientras la
+   página se ve en el navegador, unas líneas de admin.js.
+   Aquí se apagan además el rebote al llegar al final (overscroll),
+   el destello gris al tocar un botón (tap-highlight) y el reajuste
    de letra que hace iOS al girar el teléfono. */
 html.panel-raiz {
   -webkit-text-size-adjust: 100%;
           text-size-adjust: 100%;
   overscroll-behavior-y: none;
+  touch-action: pan-x pan-y;
 }
 body.panel {
   background: var(--crema-hund);
-  touch-action: manipulation;
+  /* pan-x pan-y deja deslizar la página pero quita el zoom de dos
+     dedos y el del doble toque; 'manipulation' solo quitaba el segundo. */
+  touch-action: pan-x pan-y;
   overscroll-behavior-y: none;
   -webkit-tap-highlight-color: transparent;
 }

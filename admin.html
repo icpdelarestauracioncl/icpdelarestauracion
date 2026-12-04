@@ -113,13 +113,13 @@
             <p class="campo__ayuda">Este es el número que se muestra en la portada. Usa un número negativo para corregir.</p>
           </div>
           <div class="campo">
-            <label for="monto">Monto en pesos <span class="campo__opcional">opcional</span></label>
-            <input type="text" id="monto" name="monto" inputmode="numeric" placeholder="50.000" autocomplete="off">
-            <p class="campo__ayuda">Para el control interno. Nunca se publica en el sitio.</p>
+            <label for="monto">Monto en pesos</label>
+            <input type="text" id="monto" name="monto" inputmode="numeric" required placeholder="50.000" autocomplete="off">
+            <p class="campo__ayuda">Obligatorio, para el control interno. Nunca se publica en el sitio.</p>
           </div>
           <div class="atajos" id="atajosMonto"></div>
           <div class="campo">
-            <label for="detalle">Detalle (opcional)</label>
+            <label for="detalle">Detalle <span class="campo__opcional">opcional</span></label>
             <input type="text" id="detalle" name="detalle" maxlength="120" enterkeyhint="done" placeholder="Ofrenda del domingo" autocomplete="off">
           </div>
           <div class="campo">
