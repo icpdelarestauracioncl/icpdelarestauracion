@@ -16,6 +16,9 @@
 
   /* Neutros cálidos */
   --crema:        oklch(97.5% 0.011 85);
+  /* Crema tirado hacia el oro. Es el tono de los textos largos y de
+     los rótulos pequeños sobre el azul: contrasta sin verse blanco. */
+  --champan:      oklch(89% 0.035 85);
   --crema-hund:   oklch(94.5% 0.015 85);
   --papel:        oklch(99.3% 0.005 85);
   --tinta:        oklch(23% 0.028 275);
@@ -437,7 +440,7 @@ a { color: inherit; }
 }
 .contador__bajada {
   font-size: var(--t-sm);
-  color: oklch(97.5% 0.011 85 / 0.86);
+  color: var(--champan);
   max-inline-size: 48ch; margin-inline: auto;
 }
 /* El reset deja los párrafos sin margen: el aire entre los dos
@@ -498,7 +501,7 @@ a { color: inherit; }
   margin-block-start: 0.7rem;
   font-size: var(--t-xs);
   letter-spacing: 0.06em;
-  color: oklch(97.5% 0.011 85 / 0.82);
+  color: var(--champan);
 }
 
 /* El aviso de cada cuánto se actualiza el número. Discreto: es una
@@ -508,7 +511,7 @@ a { color: inherit; }
   margin-block-start: clamp(1.4rem, 3vw, 2rem);
   font-size: var(--t-xs);
   letter-spacing: 0.04em;
-  color: oklch(97.5% 0.011 85 / 0.78);
+  color: var(--champan);
   text-wrap: balance;
 }
 .nota-dia[hidden] { display: none; }
@@ -1112,7 +1115,7 @@ a { color: inherit; }
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: oklch(97.5% 0.011 85 / 0.9);
+  color: var(--champan);
   margin-block-start: 0.6rem;
 }
 /* ============================================================
