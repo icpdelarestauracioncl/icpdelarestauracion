@@ -198,7 +198,7 @@ a { color: inherit; }
 @media (max-width: 960px) { .nav__enlace:not(.nav__enlace--cta) { display: none; } }
 
 /* --- 4-bis. Menú del celular ----------------------------- */
-/* Bajo 960px los tres enlaces se esconden; este botón los saca en un
+/* Bajo 960px los enlaces se esconden; este botón los saca en un
    panel. Mientras está abierto, la cabecera toma su aspecto «flotando»
    para que el panel claro no quede sobre la foto oscura. */
 .menu-boton { display: none; }
