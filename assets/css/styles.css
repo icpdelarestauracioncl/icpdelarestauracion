@@ -16,9 +16,6 @@
 
   /* Neutros cálidos */
   --crema:        oklch(97.5% 0.011 85);
-  /* Crema tirado hacia el oro. Es el tono de los textos largos y de
-     los rótulos pequeños sobre el azul: contrasta sin verse blanco. */
-  --champan:      oklch(89% 0.035 85);
   --crema-hund:   oklch(94.5% 0.015 85);
   --papel:        oklch(99.3% 0.005 85);
   --tinta:        oklch(23% 0.028 275);
@@ -424,13 +421,18 @@ a { color: inherit; }
 .contador__interior { position: relative; text-align: center; }
 
 .seccion__kicker {
-  font-size: var(--t-xs);
+  /* Con 0.2em de separación entre letras, a 0.78rem se leía
+     pequeñísimo: crece un punto y en pantallas anchas otro más. */
+  font-size: clamp(0.84rem, 0.76rem + 0.3vw, 0.98rem);
   font-weight: 600;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--oro);
 }
-.contador .seccion__kicker { color: var(--oro-claro); }
+/* Sobre el azul el oro normal se apaga: en las dos secciones
+   oscuras el rótulo va en oro claro. */
+.contador .seccion__kicker,
+.identidad .seccion__kicker { color: var(--oro-claro); }
 
 .contador__titulo {
   font-size: var(--t-lg);
@@ -440,7 +442,7 @@ a { color: inherit; }
 }
 .contador__bajada {
   font-size: var(--t-sm);
-  color: var(--champan);
+  color: oklch(97.5% 0.011 85 / 0.86);
   max-inline-size: 48ch; margin-inline: auto;
 }
 /* El reset deja los párrafos sin margen: el aire entre los dos
@@ -501,7 +503,7 @@ a { color: inherit; }
   margin-block-start: 0.7rem;
   font-size: var(--t-xs);
   letter-spacing: 0.06em;
-  color: var(--champan);
+  color: oklch(97.5% 0.011 85 / 0.82);
 }
 
 /* El aviso de cada cuánto se actualiza el número. Discreto: es una
@@ -511,7 +513,7 @@ a { color: inherit; }
   margin-block-start: clamp(1.4rem, 3vw, 2rem);
   font-size: var(--t-xs);
   letter-spacing: 0.04em;
-  color: var(--champan);
+  color: oklch(97.5% 0.011 85 / 0.78);
   text-wrap: balance;
 }
 .nota-dia[hidden] { display: none; }
@@ -1115,7 +1117,7 @@ a { color: inherit; }
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--champan);
+  color: oklch(97.5% 0.011 85 / 0.9);
   margin-block-start: 0.6rem;
 }
 /* ============================================================
