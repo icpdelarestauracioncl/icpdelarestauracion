@@ -440,6 +440,9 @@ a { color: inherit; }
   color: oklch(97.5% 0.011 85 / 0.6);
   max-inline-size: 48ch; margin-inline: auto;
 }
+/* El reset deja los párrafos sin margen: el aire entre los dos
+   de la bajada hay que pedirlo aquí. */
+.contador__bajada + .contador__bajada { margin-block-start: 0.75rem; }
 
 .contador__cifra {
   font-family: var(--display);

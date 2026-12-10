@@ -73,8 +73,13 @@ window.CONFIG = {
   /* nunca el monto en dinero. El monto queda solo en el   */
   /* panel de administración, para el control interno.     */
   campania: {
-    titulo: 'Personas que ya han donado',
-    descripcion: 'Cada hermano y cada hermana que ha dado su ofrenda suma aquí. Gracias por sostener esta obra.',
+    // Lo que se lee sobre la cifra: el nombre de la campaña (letra
+    // pequeña dorada), el titular grande y dos párrafos de bajada.
+    // Deja 'descripcion2' vacío ('') si quieres un solo párrafo.
+    kicker: 'Un templo para generaciones',
+    titulo: '60.000 corazones, 1.000 pesos, una sola vez.',
+    descripcion: 'Nuestra iglesia ha sido un refugio, un lugar donde Dios ha restaurado vidas, ha sanado corazones y levantado familias.',
+    descripcion2: 'Tu aporte, por muy pequeño que parezca, es una semilla de fe para las futuras generaciones.',
     palabraSingular: 'persona',
     palabraPlural: 'personas',
     meta: 0,                    // 0 = sin meta. Si pones un número, se muestra

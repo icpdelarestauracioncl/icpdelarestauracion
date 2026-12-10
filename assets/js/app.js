@@ -55,7 +55,10 @@
     var mapa = {
       nombre: i.nombre, nombreCorto: i.nombreCorto, lema: i.lema,
       titular: t.titular,
-      campaniaTitulo: k.titulo, campaniaDescripcion: k.descripcion
+      campaniaKicker: k.kicker,
+      campaniaTitulo: k.titulo,
+      campaniaDescripcion: k.descripcion,
+      campaniaDescripcion2: k.descripcion2
     };
     document.querySelectorAll('[data-campo]').forEach(function (el) {
       var v = mapa[el.dataset.campo];
@@ -66,6 +69,12 @@
       var el = document.getElementById('val' + clave.charAt(0).toUpperCase() + clave.slice(1));
       if (el && t[clave]) el.textContent = t[clave];
     });
+
+    /* El segundo párrafo es opcional: sin texto en config.js se va
+       entero, porque el bucle de arriba solo escribe lo que existe y
+       si no dejaría a la vista el texto de ejemplo del HTML. */
+    var bajada2 = document.getElementById('campaniaBajada2');
+    if (bajada2) bajada2.hidden = !k.descripcion2;
 
     if (i.nombre) document.title = i.nombre;
 
