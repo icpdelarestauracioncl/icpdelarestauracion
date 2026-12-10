@@ -1475,6 +1475,13 @@ a { color: inherit; }
   color: var(--tinta-suave);
 }
 .invita__cita[hidden] { display: none; }
+/* Cuando no hay ni título ni texto, la cita es todo el recuadro: la
+   raya que la separaba de lo de arriba ya no separa nada. */
+.invita__titulo[hidden] + .invita__texto[hidden] + .invita__cita {
+  margin-block-start: 0;
+  padding-block-start: 0;
+  border-block-start: 0;
+}
 .invita__cita cite {
   display: block;
   margin-block-start: 0.5rem;

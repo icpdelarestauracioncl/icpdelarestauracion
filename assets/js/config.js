@@ -91,11 +91,13 @@ window.CONFIG = {
   },
 
   /* --- Invitación a donar ------------------------------- */
-  /* El mensaje que aparece en la sección de transferencia. */
-  /* Deja 'versiculo' vacío ('') si no quieres la cita.     */
+  /* El recuadro que aparece sobre los datos de la cuenta.  */
+  /* Ahora lleva solo el versículo: 'titulo' y 'texto' están */
+  /* vacíos. Escribe algo en ellos y vuelven a aparecer.    */
+  /* Deja 'versiculo' vacío ('') y se va el recuadro entero. */
   invitacion: {
-    titulo: 'Tu ofrenda sostiene la casa',
-    texto: 'Con lo que das se sostienen los cultos, la ayuda a las familias del barrio y el lugar donde nos reunimos cada semana. No hay ofrenda pequeña: lo que puedas dar, dado de corazón, basta.',
+    titulo: '',
+    texto: '',
     versiculo: 'Cada uno dé como propuso en su corazón: no con tristeza, ni por necesidad, porque Dios ama al dador alegre.',
     referencia: '2 Corintios 9:7'
   },

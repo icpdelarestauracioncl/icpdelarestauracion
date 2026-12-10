@@ -119,12 +119,16 @@
     var caja = document.getElementById('invita');
     if (!caja) return;
 
-    if (!v.titulo && !v.texto) { caja.hidden = true; return; }
+    /* Sin nada que decir el recuadro se va entero; con una sola de
+       las tres cosas se queda, y las otras dos se esconden para no
+       dejar huecos ni márgenes sueltos. */
+    if (!v.titulo && !v.texto && !v.versiculo) { caja.hidden = true; return; }
+    caja.hidden = false;
 
     var t = document.getElementById('invitaTitulo');
-    if (t) t.textContent = v.titulo || '';
+    if (t) { t.textContent = v.titulo || ''; t.hidden = !v.titulo; }
     var x = document.getElementById('invitaTexto');
-    if (x) x.textContent = v.texto || '';
+    if (x) { x.textContent = v.texto || ''; x.hidden = !v.texto; }
 
     var cita = document.getElementById('invitaCita');
     if (cita) {

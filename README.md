@@ -8,7 +8,7 @@ Sitio estático (HTML, CSS y JavaScript, sin compilación) con:
 - **Menú de celular**: bajo 960px los enlaces se guardan en un panel que abre el botón de tres rayas.
 - **Datos de transferencia plegados**: arrancan siempre cerrados y se abren solo al tocar el botón.
 - **Datos de transferencia** con botón de copiar en cada campo y un "Copiar todos los datos".
-- **Invitación a donar** con un versículo, encima de la tarjeta de datos.
+- **Un versículo** encima de la tarjeta de datos (puede llevar también un título y un texto, si los escribes en `invitacion`).
 - **Mapa de Google pequeño en el pie**, con la dirección; al tocarlo abre Google Maps.
 - **Filetes de oro** en los cambios de sección, para que el corte entre una y otra no quede vacío.
 - **Panel de administración** (`admin.html`) para registrar donaciones, corregir montos y fijar la meta. Se instala en el celular como aplicación.
