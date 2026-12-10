@@ -69,11 +69,41 @@
 
     if (i.nombre) document.title = i.nombre;
 
+    pintarIdentidad();
     pintarInvitacion();
     pintarLugar();
   }
 
   /* ---------- invitación a donar ---------- */
+
+  /* ---------- visión y misión (debajo de la portada) ---------- */
+
+  function pintarIdentidad() {
+    var d = C.identidad || {};
+    var caja = document.getElementById('identidad');
+    if (!caja) return;
+
+    var v = d.vision || {}, m = d.mision || {};
+
+    /* Sin ninguno de los dos textos no hay nada que mostrar: la
+       sección se va entera en vez de dejar un hueco oscuro. */
+    if (!v.texto && !m.texto) { caja.hidden = true; return; }
+
+    function poner(id, texto) {
+      var el = document.getElementById(id);
+      if (el && texto) el.textContent = texto;
+    }
+    poner('identidadKicker', d.kicker);
+    poner('visionTitulo', v.titulo);
+    poner('visionTexto', v.texto);
+    poner('misionTitulo', m.titulo);
+    poner('misionTexto', m.texto);
+
+    /* Si solo escribieron uno, el otro se va y el que queda se
+       centra, en vez de quedar media sección en blanco. */
+    document.getElementById('bloqueVision').hidden = !v.texto;
+    document.getElementById('bloqueMision').hidden = !m.texto;
+  }
 
   function pintarInvitacion() {
     var v = C.invitacion || {};

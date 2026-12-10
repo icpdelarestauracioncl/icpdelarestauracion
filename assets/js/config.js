@@ -16,6 +16,21 @@ window.CONFIG = {
     email: 'Icpdelarestauracion@gmail.com'
   },
 
+  /* --- Visión y misión --------------------------------- */
+  /* Salen justo debajo de la portada. Si dejas los dos     */
+  /* textos vacíos, la sección entera desaparece sola.      */
+  identidad: {
+    kicker: 'Quiénes somos',
+    vision: {
+      titulo: 'Visión',
+      texto: 'Ser una iglesia comprometida con Dios, que predique el evangelio de Jesucristo, forme discípulos y promueva la restauración espiritual y familiar, guiada por el Espíritu Santo.'
+    },
+    mision: {
+      titulo: 'Misión',
+      texto: 'Predicar la Palabra de Dios, anunciar la salvación en Jesucristo, enseñar las Sagradas Escrituras, fortalecer a las familias y servir a la comunidad con amor, fe y compromiso cristiano.'
+    }
+  },
+
   /* --- Salmos y versículos de la portada --------------- */
   /* Caminan de a uno en tarjetas, en rueda: después del   */
   /* último vuelve al primero sin que se note el salto.    */

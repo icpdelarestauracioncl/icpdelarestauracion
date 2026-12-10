@@ -1368,6 +1368,64 @@ a { color: inherit; }
 }
 
 /* ============================================================
+   18.5 Visión y misión
+   Va pegada a la portada y sigue de noche a propósito: así la
+   ola que ya estaba debajo no cambia nada, y la foto y este
+   texto se leen como un mismo tramo antes de que el sitio se
+   abra en claro más abajo.
+   ============================================================ */
+.identidad {
+  background: var(--azul-noche);
+  color: var(--crema);
+  padding-block: clamp(2.8rem, 6vw, 4.8rem) clamp(2.4rem, 5vw, 4rem);
+}
+.identidad__interior { text-align: center; }
+
+.identidad__par {
+  display: grid;
+  gap: clamp(1.9rem, 4vw, 3.4rem);
+  margin-block-start: clamp(1.5rem, 3vw, 2.3rem);
+  text-align: start;
+}
+@media (min-width: 760px) {
+  .identidad__par { grid-template-columns: 1fr 1fr; }
+  /* separados por un hilo de oro, no por una caja */
+  .identidad__bloque + .identidad__bloque {
+    border-inline-start: 1px solid oklch(63% 0.117 79 / 0.28);
+    padding-inline-start: clamp(1.9rem, 4vw, 3.4rem);
+  }
+  /* si en config.js dejaron solo uno de los dos, el que queda se
+     centra en vez de dejar media sección vacía al lado */
+  .identidad__par:has(> [hidden]) {
+    grid-template-columns: minmax(0, 64ch);
+    justify-content: center;
+  }
+}
+.identidad__bloque { max-inline-size: 48ch; }
+
+.identidad__titulo {
+  font-family: var(--display);
+  font-size: var(--t-lg);
+  font-weight: 500;
+  margin-block: 0 0.7rem;
+  color: var(--oro-claro);
+}
+.identidad__titulo::before {
+  content: '';
+  display: block;
+  inline-size: 34px; block-size: 2px;
+  margin-block-end: 0.9rem;
+  background: var(--oro);
+}
+.identidad__texto {
+  margin: 0;
+  font-size: var(--t-base);
+  line-height: 1.78;
+  color: oklch(97.5% 0.011 85 / 0.82);
+  text-wrap: pretty;
+}
+
+/* ============================================================
    19. Invitación a donar
    ============================================================ */
 /* Va antes de la tarjeta de datos: primero el por qué, después
