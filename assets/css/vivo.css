@@ -1,0 +1,123 @@
+/* ============================================================
+   Iglesia Cristiana Pentecostal de la Restauración
+   Transmisión en vivo — hoja aparte MIENTRAS SE PRUEBA.
+
+   index.html todavía no carga este archivo, así que nada de lo
+   que hay aquí llega a la web publicada. Cuando el cliente
+   apruebe el directo, esto se mete en styles.css y se borra
+   este archivo.
+   ============================================================ */
+
+/* --- La sección ------------------------------------------ */
+/* Va sobre la portada, en el mismo azul, para no tener que
+   inventar otro corte entre secciones. */
+.vivo {
+  background: var(--azul-noche);
+  color: var(--crema);
+  padding-block: clamp(1.8rem, 4vw, 3rem) clamp(2.2rem, 5vw, 3.6rem);
+}
+.vivo[hidden] { display: none; }
+.vivo__interior { text-align: center; }
+
+/* --- El rótulo con el punto rojo -------------------------- */
+.vivo__rotulo {
+  display: inline-flex; align-items: center; gap: 0.55rem;
+  font-size: clamp(0.84rem, 0.76rem + 0.3vw, 0.98rem);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--oro-claro);
+}
+/* El único punto de rojo de toda la web. Se lo gana: es lo que
+   dice «esto está pasando ahora». */
+.vivo__punto {
+  inline-size: 9px; block-size: 9px;
+  border-radius: 50%;
+  background: oklch(62% 0.21 27);
+  flex: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vivo__punto { animation: late-vivo 1900ms var(--curva) infinite; }
+}
+@keyframes late-vivo {
+  0%   { box-shadow: 0 0 0 0 oklch(62% 0.21 27 / 0.65); }
+  70%  { box-shadow: 0 0 0 12px oklch(62% 0.21 27 / 0); }
+  100% { box-shadow: 0 0 0 0 oklch(62% 0.21 27 / 0); }
+}
+
+.vivo__titulo {
+  font-family: var(--display);
+  font-size: var(--t-lg);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  margin-block: 0.6rem 0.3rem;
+  color: var(--papel);
+  text-wrap: balance;
+}
+.vivo__bajada {
+  font-size: var(--t-sm);
+  line-height: 1.6;
+  color: oklch(97.5% 0.011 85 / 0.82);
+  max-inline-size: 52ch;
+  margin-inline: auto;
+  text-wrap: pretty;
+}
+.vivo__bajada[hidden] { display: none; }
+
+/* --- El marco del video ----------------------------------- */
+/* aspect-ratio hace el 16:9 sin los trucos de relleno de antes.
+   El iframe se crea desde vivo.js SOLO cuando hay directo: con
+   el bloque apagado no se le pide nada a YouTube. */
+.vivo__marco {
+  aspect-ratio: 16 / 9;
+  max-inline-size: 900px;
+  margin: clamp(1.3rem, 3vw, 2rem) auto 0;
+  border-radius: var(--radio);
+  overflow: hidden;
+  background: oklch(10% 0.03 275);
+  border: 1px solid oklch(63% 0.117 79 / 0.35);
+  box-shadow: 0 24px 60px -30px oklch(0% 0 0 / 0.75);
+}
+.vivo__marco iframe {
+  inline-size: 100%;
+  block-size: 100%;
+  border: 0;
+  display: block;
+}
+
+/* Si YouTube no deja incrustar, esto es la salida. */
+.vivo__pie {
+  margin-block-start: 0.95rem;
+  font-size: var(--t-xs);
+  letter-spacing: 0.04em;
+  color: oklch(97.5% 0.011 85 / 0.62);
+}
+.vivo__pie a {
+  color: var(--oro-claro);
+  text-underline-offset: 3px;
+}
+
+/* --- El aviso en el menú ---------------------------------- */
+/* Lo añade y lo quita vivo.js. Sirve para que quien entre a la
+   web vea que hay culto sin tener que bajar. */
+.nav__enlace--vivo {
+  display: inline-flex; align-items: center; gap: 0.45rem;
+  font-weight: 600;
+  color: var(--oro-claro);
+}
+.nav__enlace--vivo .vivo__punto { inline-size: 8px; block-size: 8px; }
+
+/* Bajo 960px styles.css esconde los enlaces del menú y los manda
+   al panel del botón. Este no: un culto en directo tiene que
+   verse sin abrir nada. Va más corto para que quepa al lado del
+   botón de donar. */
+@media (max-width: 960px) {
+  .nav a.nav__enlace--vivo {
+    display: inline-flex;
+    padding-inline: 0.55rem;
+    font-size: var(--t-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+}

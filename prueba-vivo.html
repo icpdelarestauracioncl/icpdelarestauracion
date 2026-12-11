@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- ============================================================
+     PÁGINA DE PRUEBA — no es parte de la web.
+
+     Nadie llega aquí si no escribe la dirección completa: no hay
+     ningún enlace a esta página en el sitio, y el buscador tiene
+     prohibido guardarla. La web que ve el cliente no carga nada
+     de lo que se prueba aquí.
+
+     Sirve para ver cómo quedaría el bloque de transmisión en
+     vivo antes de montarlo de verdad. Lo que se escribe abajo se
+     guarda solo en este teléfono o computador (no viaja a
+     ninguna parte), así que cada aparato prueba por su cuenta.
+     ============================================================ -->
+<meta name="robots" content="noindex, nofollow">
+<title>Prueba — transmisión en vivo</title>
+
+<link rel="icon" href="assets/img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Petrona:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/styles.css">
+<link rel="stylesheet" href="assets/css/vivo.css">
+
+<style>
+  /* Lo de abajo es solo del banco de pruebas: no se publica en
+     la web ni se mezcla con sus estilos. */
+  body.prueba { background: var(--azul-noche); }
+
+  .banco {
+    background: var(--crema);
+    color: var(--tinta);
+    /* La cabecera va fija y mide 72px: si no le dejo sitio, se
+       sienta encima de los controles. */
+    padding: calc(72px + clamp(1.2rem, 3vw, 2rem)) var(--gutter) clamp(1.6rem, 3vw, 2.2rem);
+    border-block-end: 3px solid var(--oro);
+  }
+  .banco__caja { max-width: 760px; margin-inline: auto; }
+  .banco__titulo {
+    font-family: var(--display); font-size: var(--t-md); font-weight: 600;
+    margin-block-end: 0.3rem;
+  }
+  .banco__nota {
+    font-size: var(--t-sm); color: var(--tinta-suave); line-height: 1.6;
+    margin-block-end: 1.3rem;
+  }
+  .banco__nota b { color: var(--tinta); }
+
+  .campo { display: grid; gap: 0.35rem; margin-block-end: 0.9rem; }
+  .campo label { font-size: var(--t-sm); font-weight: 600; }
+  .campo input[type='text'] {
+    font: inherit; font-size: var(--t-sm);
+    padding: 0.62rem 0.8rem;
+    border: 1px solid var(--linea); border-radius: 10px;
+    background: var(--papel); color: var(--tinta);
+  }
+  .campo input[type='text']:focus-visible { outline: 2px solid var(--oro); outline-offset: 1px; }
+  .campo small { font-size: var(--t-xs); color: var(--tinta-suave); }
+
+  .marca-casilla {
+    display: flex; align-items: center; gap: 0.6rem;
+    font-size: var(--t-sm); font-weight: 600;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--linea); border-radius: 10px;
+    background: var(--papel);
+    margin-block-end: 0.7rem;
+    cursor: pointer;
+  }
+  .marca-casilla input { inline-size: 20px; block-size: 20px; accent-color: var(--oro); cursor: pointer; }
+  .marca-casilla span small { display: block; font-weight: 400; color: var(--tinta-suave); }
+
+  .banco__botones { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-block-start: 1.1rem; }
+  .banco__botones button {
+    font: inherit; font-size: var(--t-sm); font-weight: 600;
+    padding: 0.66rem 1.2rem; border-radius: 99px; cursor: pointer;
+    border: 1px solid var(--azul-prof);
+    background: var(--azul-prof); color: var(--crema);
+  }
+  .banco__botones button.secundario { background: transparent; color: var(--azul-prof); }
+
+  .estado {
+    margin-block-start: 1.1rem;
+    padding: 0.8rem 0.9rem;
+    border-radius: 10px;
+    border: 1px solid var(--linea);
+    background: var(--papel);
+    font-size: var(--t-xs);
+    line-height: 1.7;
+    word-break: break-all;
+  }
+  .estado b { font-weight: 700; }
+  .estado[data-tono='mal'] { border-color: oklch(62% 0.21 27 / 0.5); }
+
+  .separador {
+    text-align: center;
+    font-size: var(--t-xs); letter-spacing: 0.2em; text-transform: uppercase;
+    color: oklch(97.5% 0.011 85 / 0.45);
+    padding-block: 1.4rem 0.2rem;
+  }
+  .apagado-aviso {
+    text-align: center;
+    color: oklch(97.5% 0.011 85 / 0.5);
+    font-size: var(--t-sm);
+    padding-block: 3rem;
+  }
+  .apagado-aviso[hidden] { display: none; }
+</style>
+</head>
+
+<body class="prueba">
+
+<!-- ============ Los controles ============ -->
+<section class="banco">
+  <div class="banco__caja">
+    <h1 class="banco__titulo">Prueba del directo de YouTube</h1>
+    <p class="banco__nota">
+      Esta página <b>no está enlazada desde la web</b> y el cliente no la ve.
+      Lo que escribas aquí se guarda solo en este aparato.
+      Pega el enlace de un directo tuyo (o de cualquier video, para probar),
+      enciende el interruptor y mira abajo cómo quedaría.
+    </p>
+
+    <div class="campo">
+      <label for="enlace">Enlace del directo de YouTube</label>
+      <input type="text" id="enlace" inputmode="url" autocomplete="off" spellcheck="false"
+             placeholder="https://www.youtube.com/watch?v=…">
+      <small>Vale cualquier forma: /watch?v=, youtu.be/, /live/ o el código pelado del video.</small>
+    </div>
+
+    <div class="campo">
+      <label for="titulo">Título del bloque</label>
+      <input type="text" id="titulo" autocomplete="off" placeholder="Estamos en vivo">
+    </div>
+
+    <div class="campo">
+      <label for="bajada">Texto bajo el título</label>
+      <input type="text" id="bajada" autocomplete="off" placeholder="Acompáñanos desde donde estés.">
+      <small>Déjalo vacío si no quieres texto.</small>
+    </div>
+
+    <label class="marca-casilla" for="activo">
+      <input type="checkbox" id="activo">
+      <span>Mostrar el directo en la web
+        <small>Es el interruptor que tendría el panel de administración.</small>
+      </span>
+    </label>
+
+    <label class="marca-casilla" for="solo">
+      <input type="checkbox" id="solo">
+      <span>Empezar solo, sin sonido
+        <small>Los navegadores solo dejan arrancar un video si va mudo. El visitante sube el volumen.</small>
+      </span>
+    </label>
+
+    <div class="banco__botones">
+      <button type="button" id="aplicar">Aplicar y ver abajo</button>
+      <button type="button" class="secundario" id="limpiar">Borrar lo guardado</button>
+    </div>
+
+    <p class="estado" id="estado">Sin nada puesto todavía.</p>
+  </div>
+</section>
+
+<p class="separador">Así se vería la web</p>
+
+<!-- ============ La web, tal cual ============ -->
+<!-- Cabecera copiada de index.html para ver dónde cae el aviso
+     «En vivo». El botón del menú aquí no hace nada: es un
+     decorado, el de verdad lo mueve app.js. -->
+<header class="cabecera" id="cabecera">
+  <div class="cabecera__fila">
+    <a class="marca" href="#inicio">
+      <img class="marca__logo" src="assets/img/logo.png" alt="Emblema de la Iglesia de la Restauración" width="46" height="46">
+      <span class="marca__texto">
+        <span class="marca__nombre">Restauración</span>
+        <span class="marca__sub">Iglesia Pentecostal</span>
+      </span>
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <a class="nav__enlace" href="#identidad">Quiénes somos</a>
+      <a class="nav__enlace" href="#recaudado">Donaciones</a>
+      <a class="nav__enlace" href="#muro">Comunidad</a>
+      <a class="nav__enlace" href="#redes">Redes</a>
+      <a class="nav__enlace nav__enlace--cta boton boton--oro" href="#donar">Quiero donar</a>
+      <button class="menu-boton" type="button" aria-expanded="false" aria-label="Abrir el menú">
+        <span class="menu-boton__raya"></span>
+        <span class="menu-boton__raya"></span>
+        <span class="menu-boton__raya"></span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- Este es el bloque de verdad: el mismo que se metería en
+       index.html, con los mismos identificadores. -->
+  <section class="vivo" id="vivo" hidden>
+    <div class="contenedor vivo__interior">
+      <p class="vivo__rotulo"><span class="vivo__punto" aria-hidden="true"></span>En vivo</p>
+      <h2 class="vivo__titulo" id="vivoTitulo">Estamos en vivo</h2>
+      <p class="vivo__bajada" id="vivoBajada">Acompáñanos desde donde estés.</p>
+
+      <div class="vivo__marco" id="vivoMarco"></div>
+
+      <p class="vivo__pie">
+        ¿No se ve el video? <a id="vivoEnlace" href="https://www.youtube.com" target="_blank" rel="noopener">Ábrelo en YouTube</a>.
+        Para verlo en grande, usa el botón de pantalla completa del reproductor.
+      </p>
+    </div>
+  </section>
+
+  <p class="apagado-aviso" id="apagadoAviso">
+    El interruptor está apagado: así es como se ve la web cuando no hay transmisión.
+  </p>
+</main>
+
+<script src="assets/js/vivo.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var LLAVE = 'pruebaVivo';
+  var $ = function (s) { return document.querySelector(s); };
+
+  var campos = {
+    enlace: $('#enlace'), titulo: $('#titulo'), bajada: $('#bajada'),
+    activo: $('#activo'), solo: $('#solo')
+  };
+  var estado = $('#estado');
+
+  function leerGuardado() {
+    try { return JSON.parse(localStorage.getItem(LLAVE)) || {}; }
+    catch (e) { return {}; }
+  }
+
+  function guardar(d) {
+    try { localStorage.setItem(LLAVE, JSON.stringify(d)); } catch (e) {}
+  }
+
+  function delFormulario() {
+    return {
+      enlace: campos.enlace.value.trim(),
+      titulo: campos.titulo.value.trim(),
+      bajada: campos.bajada.value.trim(),
+      activo: campos.activo.checked,
+      solo:   campos.solo.checked
+    };
+  }
+
+  function aplicar(guardarlo) {
+    var d = delFormulario();
+    if (guardarlo) guardar(d);
+
+    var r = window.Vivo.pintar(d);
+    $('#apagadoAviso').hidden = r.ok;
+
+    if (r.ok) {
+      estado.dataset.tono = 'bien';
+      estado.innerHTML = '<b>Encendido.</b> Código del video: <b>' + r.id + '</b>' +
+        '<br>Dirección que carga: ' + r.direccion;
+    } else if (!d.activo) {
+      estado.dataset.tono = 'bien';
+      estado.innerHTML = '<b>Apagado.</b> La web no le pide nada a YouTube: ' +
+        'el reproductor ni siquiera se crea.';
+    } else {
+      estado.dataset.tono = 'mal';
+      estado.innerHTML = '<b>No encuentro el video en ese enlace.</b> ' +
+        'Revisa que sea un enlace de YouTube completo.';
+    }
+  }
+
+  /* Arranque: recupera lo de la última vez en este aparato */
+  var g = leerGuardado();
+  campos.enlace.value = g.enlace || '';
+  campos.titulo.value = g.titulo || '';
+  campos.bajada.value = g.bajada || '';
+  campos.activo.checked = !!g.activo;
+  campos.solo.checked = !!g.solo;
+  if (g.enlace || g.activo) aplicar(false);
+
+  $('#aplicar').addEventListener('click', function () { aplicar(true); });
+
+  $('#limpiar').addEventListener('click', function () {
+    try { localStorage.removeItem(LLAVE); } catch (e) {}
+    campos.enlace.value = '';
+    campos.titulo.value = '';
+    campos.bajada.value = '';
+    campos.activo.checked = false;
+    campos.solo.checked = false;
+    aplicar(false);
+    estado.dataset.tono = 'bien';
+    estado.textContent = 'Borrado. No queda nada guardado en este aparato.';
+  });
+
+  /* Enter en cualquier campo aplica, que es lo que uno espera */
+  ['enlace', 'titulo', 'bajada'].forEach(function (k) {
+    campos[k].addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); aplicar(true); }
+    });
+  });
+
+  /* Los interruptores se aplican solos: para eso son interruptores */
+  campos.activo.addEventListener('change', function () { aplicar(true); });
+  campos.solo.addEventListener('change', function () { aplicar(true); });
+})();
+</script>
+
+</body>
+</html>
