@@ -19,6 +19,11 @@
 
    Con activo en false no se crea el reproductor, así que con el
    bloque apagado no se le pide absolutamente nada a YouTube.
+
+   El segundo parámetro, 'donde', solo lo usa el banco de
+   pruebas: es la página que tiene dentro, cargada en una
+   ventanita. En la web de verdad no se pasa y entonces pinta
+   sobre su propia página, que es lo normal.
    ============================================================ */
 
 window.Vivo = (function () {
@@ -62,8 +67,8 @@ window.Vivo = (function () {
     return u;
   }
 
-  function puntoRojo() {
-    var p = document.createElement('span');
+  function puntoRojo(doc) {
+    var p = doc.createElement('span');
     p.className = 'vivo__punto';
     p.setAttribute('aria-hidden', 'true');
     return p;
@@ -71,26 +76,35 @@ window.Vivo = (function () {
 
   /* El aviso del menú. Se crea y se destruye entero, para no
      dejar un enlace vacío cuando se acaba la transmisión. */
-  function avisoEnMenu(encender) {
-    var viejo = document.getElementById('navVivo');
+  function avisoEnMenu(encender, doc) {
+    var viejo = doc.getElementById('navVivo');
     if (viejo) viejo.remove();
+
+    /* La cabecera lleva una marca mientras hay transmisión: en
+       un teléfono no caben a la vez el nombre de la iglesia y
+       el aviso, y vivo.css usa esto para dejar solo el aviso. */
+    var cab = doc.querySelector('.cabecera');
+    if (cab) cab.classList.toggle('hay-vivo', !!encender);
+
     if (!encender) return;
 
-    var nav = document.querySelector('.nav');
+    var nav = doc.querySelector('.nav');
     if (!nav) return;
 
-    var a = document.createElement('a');
+    var a = doc.createElement('a');
     a.className = 'nav__enlace nav__enlace--vivo';
     a.id = 'navVivo';
     a.href = '#vivo';
-    a.appendChild(puntoRojo());
-    a.appendChild(document.createTextNode('En vivo'));
+    a.appendChild(puntoRojo(doc));
+    a.appendChild(doc.createTextNode('En vivo'));
     nav.insertBefore(a, nav.firstElementChild);
   }
 
-  function pintar(d) {
+  function pintar(d, donde) {
     d = d || {};
-    var caja = document.getElementById('vivo');
+    var doc = donde || document;
+
+    var caja = doc.getElementById('vivo');
     if (!caja) return { ok: false, motivo: 'No existe la sección #vivo' };
 
     var id = identificador(d.enlace);
@@ -99,21 +113,21 @@ window.Vivo = (function () {
        y fuera el iframe, para que el video deje de sonar. */
     if (!d.activo || !id) {
       caja.hidden = true;
-      document.getElementById('vivoMarco').textContent = '';
-      avisoEnMenu(false);
+      doc.getElementById('vivoMarco').textContent = '';
+      avisoEnMenu(false, doc);
       return { ok: false, id: id, motivo: !d.activo ? 'Apagado' : 'El enlace no trae un video' };
     }
 
-    var t = document.getElementById('vivoTitulo');
+    var t = doc.getElementById('vivoTitulo');
     if (t) t.textContent = d.titulo || 'Estamos en vivo';
 
-    var b = document.getElementById('vivoBajada');
+    var b = doc.getElementById('vivoBajada');
     if (b) {
       b.textContent = d.bajada || '';
       b.hidden = !d.bajada;
     }
 
-    var marco = document.getElementById('vivoMarco');
+    var marco = doc.getElementById('vivoMarco');
     var dir = direccion(id, d.solo);
 
     /* Si ya está puesto el mismo video no se vuelve a crear el
@@ -122,7 +136,7 @@ window.Vivo = (function () {
     var actual = marco.firstElementChild;
     if (!actual || actual.src !== dir) {
       marco.textContent = '';
-      var f = document.createElement('iframe');
+      var f = doc.createElement('iframe');
       f.src = dir;
       f.title = d.titulo || 'Transmisión en vivo';
       f.loading = 'lazy';
@@ -132,11 +146,11 @@ window.Vivo = (function () {
       marco.appendChild(f);
     }
 
-    var enlace = document.getElementById('vivoEnlace');
+    var enlace = doc.getElementById('vivoEnlace');
     if (enlace) enlace.href = 'https://www.youtube.com/watch?v=' + id;
 
     caja.hidden = false;
-    avisoEnMenu(true);
+    avisoEnMenu(true, doc);
     return { ok: true, id: id, direccion: dir };
   }
 

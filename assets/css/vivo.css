@@ -121,3 +121,20 @@
     text-transform: uppercase;
   }
 }
+
+/* En un teléfono no caben a la vez el emblema, el nombre de la
+   iglesia, el aviso, el botón de donar y el botón del menú: el
+   nombre se sale de su sitio y el aviso se le monta encima.
+   Mientras hay transmisión, el nombre cede el sitio al aviso.
+   El emblema se queda, así que la marca sigue ahí, y esto solo
+   dura lo que dura el culto. */
+@media (max-width: 520px) {
+  .cabecera.hay-vivo .marca__texto { display: none; }
+}
+
+/* Al bajar, la cabecera se vuelve crema y styles.css apaga los
+   enlaces a gris. El oro claro aquí no vale (2,1 a 1 sobre crema:
+   ilegible), así que el aviso toma el azul profundo que la web ya
+   usa para destacar sobre claro — 17 a 1, y ningún color nuevo.
+   El punto rojo sigue siendo el que avisa. */
+.cabecera.flotando .nav a.nav__enlace--vivo { color: var(--azul-prof); }

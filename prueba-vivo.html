@@ -12,10 +12,15 @@
      prohibido guardarla. La web que ve el cliente no carga nada
      de lo que se prueba aquí.
 
-     Sirve para ver cómo quedaría el bloque de transmisión en
-     vivo antes de montarlo de verdad. Lo que se escribe abajo se
-     guarda solo en este teléfono o computador (no viaja a
-     ninguna parte), así que cada aparato prueba por su cuenta.
+     Dentro de la ventanita de abajo está la web DE VERDAD
+     (index.html, sin tocar). Esta página le mete el bloque del
+     directo encima, solo mientras se mira aquí. Al apagar el
+     interruptor el bloque desaparece y queda la web tal como
+     está hoy: eso es exactamente lo que vería un visitante
+     cuando no hay transmisión.
+
+     Lo que se escribe abajo se guarda solo en este teléfono o
+     computador (no viaja a ninguna parte).
      ============================================================ -->
 <meta name="robots" content="noindex, nofollow">
 <title>Prueba — transmisión en vivo</title>
@@ -25,7 +30,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Petrona:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/styles.css">
-<link rel="stylesheet" href="assets/css/vivo.css">
 
 <style>
   /* Lo de abajo es solo del banco de pruebas: no se publica en
@@ -35,9 +39,7 @@
   .banco {
     background: var(--crema);
     color: var(--tinta);
-    /* La cabecera va fija y mide 72px: si no le dejo sitio, se
-       sienta encima de los controles. */
-    padding: calc(72px + clamp(1.2rem, 3vw, 2rem)) var(--gutter) clamp(1.6rem, 3vw, 2.2rem);
+    padding: clamp(1.4rem, 3vw, 2.2rem) var(--gutter) clamp(1.6rem, 3vw, 2.2rem);
     border-block-end: 3px solid var(--oro);
   }
   .banco__caja { max-width: 760px; margin-inline: auto; }
@@ -91,24 +93,60 @@
     background: var(--papel);
     font-size: var(--t-xs);
     line-height: 1.7;
-    word-break: break-all;
+    word-break: break-word;
   }
   .estado b { font-weight: 700; }
   .estado[data-tono='mal'] { border-color: oklch(62% 0.21 27 / 0.5); }
 
-  .separador {
-    text-align: center;
+  /* ---- La ventanita con la web dentro ---- */
+  .mirador {
+    padding: clamp(1.2rem, 3vw, 1.8rem) var(--gutter) clamp(2rem, 4vw, 3rem);
+  }
+  .mirador__fila {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+    gap: 0.5rem 0.9rem;
+    margin-block-end: 0.9rem;
+  }
+  .mirador__titulo {
     font-size: var(--t-xs); letter-spacing: 0.2em; text-transform: uppercase;
-    color: oklch(97.5% 0.011 85 / 0.45);
-    padding-block: 1.4rem 0.2rem;
+    color: oklch(97.5% 0.011 85 / 0.55);
   }
-  .apagado-aviso {
+  .tamanos { display: flex; gap: 0.3rem; padding: 0.22rem; border-radius: 99px;
+             background: oklch(97.5% 0.011 85 / 0.08); }
+  .tamanos button {
+    font: inherit; font-size: var(--t-xs); font-weight: 600;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 0.4rem 0.85rem; border-radius: 99px; cursor: pointer;
+    border: 0; background: transparent;
+    color: oklch(97.5% 0.011 85 / 0.6);
+  }
+  .tamanos button[aria-pressed='true'] { background: var(--oro); color: var(--azul-noche); }
+
+  .pantalla { display: flex; justify-content: center; }
+  .pantalla__web {
+    display: block;
+    inline-size: 100%;
+    block-size: min(78vh, 820px);
+    border: 1px solid oklch(63% 0.117 79 / 0.3);
+    border-radius: var(--radio);
+    background: var(--azul-noche);
+  }
+  /* En «celular» la ventanita se estrecha a lo que mide un
+     teléfono de verdad, para ver el menú plegado y el aviso. */
+  .pantalla[data-ancho='celular'] .pantalla__web {
+    inline-size: 390px; max-inline-size: 100%;
+    block-size: min(78vh, 780px);
+    border-radius: 26px;
+  }
+
+  .pie-mirador {
     text-align: center;
-    color: oklch(97.5% 0.011 85 / 0.5);
     font-size: var(--t-sm);
-    padding-block: 3rem;
+    line-height: 1.6;
+    color: oklch(97.5% 0.011 85 / 0.55);
+    margin-block-start: 0.9rem;
   }
-  .apagado-aviso[hidden] { display: none; }
+  .pie-mirador b { color: oklch(97.5% 0.011 85 / 0.85); font-weight: 600; }
 </style>
 </head>
 
@@ -120,9 +158,10 @@
     <h1 class="banco__titulo">Prueba del directo de YouTube</h1>
     <p class="banco__nota">
       Esta página <b>no está enlazada desde la web</b> y el cliente no la ve.
+      Abajo está la web de verdad metida en una ventanita: enciende el
+      interruptor y verás aparecer el bloque del directo en su sitio.
+      Apágalo y vuelve a quedar <b>la web tal como está hoy</b>.
       Lo que escribas aquí se guarda solo en este aparato.
-      Pega el enlace de un directo tuyo (o de cualquier video, para probar),
-      enciende el interruptor y mira abajo cómo quedaría.
     </p>
 
     <div class="campo">
@@ -166,39 +205,36 @@
   </div>
 </section>
 
-<p class="separador">Así se vería la web</p>
-
-<!-- ============ La web, tal cual ============ -->
-<!-- Cabecera copiada de index.html para ver dónde cae el aviso
-     «En vivo». El botón del menú aquí no hace nada: es un
-     decorado, el de verdad lo mueve app.js. -->
-<header class="cabecera" id="cabecera">
-  <div class="cabecera__fila">
-    <a class="marca" href="#inicio">
-      <img class="marca__logo" src="assets/img/logo.png" alt="Emblema de la Iglesia de la Restauración" width="46" height="46">
-      <span class="marca__texto">
-        <span class="marca__nombre">Restauración</span>
-        <span class="marca__sub">Iglesia Pentecostal</span>
-      </span>
-    </a>
-    <nav class="nav" aria-label="Principal">
-      <a class="nav__enlace" href="#identidad">Quiénes somos</a>
-      <a class="nav__enlace" href="#recaudado">Donaciones</a>
-      <a class="nav__enlace" href="#muro">Comunidad</a>
-      <a class="nav__enlace" href="#redes">Redes</a>
-      <a class="nav__enlace nav__enlace--cta boton boton--oro" href="#donar">Quiero donar</a>
-      <button class="menu-boton" type="button" aria-expanded="false" aria-label="Abrir el menú">
-        <span class="menu-boton__raya"></span>
-        <span class="menu-boton__raya"></span>
-        <span class="menu-boton__raya"></span>
-      </button>
-    </nav>
+<!-- ============ La web de verdad, dentro ============ -->
+<section class="mirador">
+  <div class="mirador__fila">
+    <p class="mirador__titulo">La web, de verdad</p>
+    <div class="tamanos" role="group" aria-label="Tamaño de pantalla">
+      <button type="button" id="verAncho" aria-pressed="true">Computador</button>
+      <button type="button" id="verCelular" aria-pressed="false">Celular</button>
+    </div>
   </div>
-</header>
 
-<main>
-  <!-- Este es el bloque de verdad: el mismo que se metería en
-       index.html, con los mismos identificadores. -->
+  <div class="pantalla" id="pantalla" data-ancho="ancho">
+    <!-- index.html sin tocar. El bloque se le mete desde aquí,
+         solo en esta ventanita. -->
+    <iframe class="pantalla__web" id="web" src="index.html"
+            title="La web de la iglesia, para la prueba"></iframe>
+  </div>
+
+  <p class="pie-mirador" id="pieMirador">
+    Cargando la web…
+  </p>
+</section>
+
+<!-- ============================================================
+     El bloque, tal cual. Esto es LO QUE SE COPIA a index.html
+     el día que el cliente apruebe el directo: va justo después
+     de la portada, antes del filete que da paso a «Quiénes
+     somos». Aquí vive en una plantilla porque la prueba lo mete
+     en la web prestada sin tocar el archivo.
+     ============================================================ -->
+<template id="plantillaVivo">
   <section class="vivo" id="vivo" hidden>
     <div class="contenedor vivo__interior">
       <p class="vivo__rotulo"><span class="vivo__punto" aria-hidden="true"></span>En vivo</p>
@@ -213,11 +249,7 @@
       </p>
     </div>
   </section>
-
-  <p class="apagado-aviso" id="apagadoAviso">
-    El interruptor está apagado: así es como se ve la web cuando no hay transmisión.
-  </p>
-</main>
+</template>
 
 <script src="assets/js/vivo.js"></script>
 <script>
@@ -232,6 +264,10 @@
     activo: $('#activo'), solo: $('#solo')
   };
   var estado = $('#estado');
+  var pantalla = $('#pantalla');
+  var marco = $('#web');
+  var pie = $('#pieMirador');
+  var listo = false;
 
   function leerGuardado() {
     try { return JSON.parse(localStorage.getItem(LLAVE)) || {}; }
@@ -252,38 +288,97 @@
     };
   }
 
-  function aplicar(guardarlo) {
+  /* Le presta a la web de dentro las dos cosas que todavía no
+     tiene: los estilos del bloque y el bloque mismo. En la web
+     de verdad esto no hace falta: el HTML ya estará puesto y la
+     hoja de estilos cargada desde index.html. */
+  function prestarBloque(doc) {
+    if (!doc.querySelector('link[href$="vivo.css"]')) {
+      var hoja = doc.createElement('link');
+      hoja.rel = 'stylesheet';
+      hoja.href = 'assets/css/vivo.css';
+      doc.head.appendChild(hoja);
+    }
+
+    if (!doc.getElementById('vivo')) {
+      var portada = doc.querySelector('.portada');
+      if (!portada) return false;
+      var copia = document.importNode($('#plantillaVivo').content, true);
+      portada.insertAdjacentElement('afterend', copia.firstElementChild);
+    }
+    return true;
+  }
+
+  function dentro() {
+    try { return marco.contentDocument; } catch (e) { return null; }
+  }
+
+  function aplicar(guardarlo, irAlBloque) {
     var d = delFormulario();
     if (guardarlo) guardar(d);
 
-    var r = window.Vivo.pintar(d);
-    $('#apagadoAviso').hidden = r.ok;
+    if (!listo) { contar(d, { ok: false, motivo: 'Cargando' }, true); return; }
+
+    var doc = dentro();
+    if (!doc || !prestarBloque(doc)) {
+      estado.dataset.tono = 'mal';
+      estado.textContent = 'No pude entrar en la web de la ventanita. Recarga la página.';
+      return;
+    }
+
+    var r = window.Vivo.pintar(d, doc);
+    contar(d, r, false);
+
+    if (r.ok && irAlBloque) {
+      var s = doc.getElementById('vivo');
+      if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  function contar(d, r, cargando) {
+    if (cargando) {
+      estado.dataset.tono = 'bien';
+      estado.textContent = 'Esperando a que termine de cargar la web de abajo…';
+      return;
+    }
 
     if (r.ok) {
       estado.dataset.tono = 'bien';
       estado.innerHTML = '<b>Encendido.</b> Código del video: <b>' + r.id + '</b>' +
         '<br>Dirección que carga: ' + r.direccion;
+      pie.innerHTML = '<b>Encendido:</b> el bloque sale justo debajo de la portada, ' +
+        'y en el menú aparece el aviso «En vivo». Puedes desplazarte dentro de la ventanita.';
     } else if (!d.activo) {
       estado.dataset.tono = 'bien';
       estado.innerHTML = '<b>Apagado.</b> La web no le pide nada a YouTube: ' +
         'el reproductor ni siquiera se crea.';
+      pie.innerHTML = '<b>Apagado:</b> esto es la web tal como está hoy. ' +
+        'No hay bloque, ni aviso en el menú, ni rastro de YouTube.';
     } else {
       estado.dataset.tono = 'mal';
       estado.innerHTML = '<b>No encuentro el video en ese enlace.</b> ' +
         'Revisa que sea un enlace de YouTube completo.';
+      pie.innerHTML = 'Sin un enlace que se entienda la web se queda como está hoy.';
     }
   }
 
-  /* Arranque: recupera lo de la última vez en este aparato */
+  /* Cada vez que la ventanita termina de cargar (al entrar, y
+     al cambiar de tamaño) hay que volver a prestarle el bloque:
+     es una página nueva. */
+  marco.addEventListener('load', function () {
+    listo = true;
+    aplicar(false, false);
+  });
+
+  /* ---- Arranque: recupera lo de la última vez ---- */
   var g = leerGuardado();
   campos.enlace.value = g.enlace || '';
   campos.titulo.value = g.titulo || '';
   campos.bajada.value = g.bajada || '';
   campos.activo.checked = !!g.activo;
   campos.solo.checked = !!g.solo;
-  if (g.enlace || g.activo) aplicar(false);
 
-  $('#aplicar').addEventListener('click', function () { aplicar(true); });
+  $('#aplicar').addEventListener('click', function () { aplicar(true, true); });
 
   $('#limpiar').addEventListener('click', function () {
     try { localStorage.removeItem(LLAVE); } catch (e) {}
@@ -292,21 +387,34 @@
     campos.bajada.value = '';
     campos.activo.checked = false;
     campos.solo.checked = false;
-    aplicar(false);
+    aplicar(false, false);
     estado.dataset.tono = 'bien';
     estado.textContent = 'Borrado. No queda nada guardado en este aparato.';
   });
 
-  /* Enter en cualquier campo aplica, que es lo que uno espera */
   ['enlace', 'titulo', 'bajada'].forEach(function (k) {
     campos[k].addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') { e.preventDefault(); aplicar(true); }
+      if (e.key === 'Enter') { e.preventDefault(); aplicar(true, true); }
     });
   });
 
-  /* Los interruptores se aplican solos: para eso son interruptores */
-  campos.activo.addEventListener('change', function () { aplicar(true); });
-  campos.solo.addEventListener('change', function () { aplicar(true); });
+  campos.activo.addEventListener('change', function () { aplicar(true, campos.activo.checked); });
+  campos.solo.addEventListener('change', function () { aplicar(true, false); });
+
+  /* ---- Computador / Celular ---- */
+  /* Se recarga la ventanita a propósito: así la web de dentro
+     se arma desde cero al ancho nuevo, igual que le pasaría a
+     alguien que entra desde el teléfono. */
+  function verA(modo) {
+    pantalla.dataset.ancho = modo;
+    $('#verAncho').setAttribute('aria-pressed', String(modo === 'ancho'));
+    $('#verCelular').setAttribute('aria-pressed', String(modo === 'celular'));
+    listo = false;
+    pie.textContent = 'Cargando la web…';
+    marco.contentWindow.location.reload();
+  }
+  $('#verAncho').addEventListener('click', function () { verA('ancho'); });
+  $('#verCelular').addEventListener('click', function () { verA('celular'); });
 })();
 </script>
 
